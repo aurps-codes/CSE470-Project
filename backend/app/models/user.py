@@ -45,6 +45,10 @@ def find_by_id(user_id):
     return users_collection.find_one({"_id": user_id})
 
 
+def find_by_ids(user_ids):
+    return list(users_collection.find({"_id": {"$in": user_ids}}))
+
+
 def insert_user(user):
     result = users_collection.insert_one(user.to_document())
     return result.inserted_id

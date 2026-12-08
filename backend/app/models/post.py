@@ -124,6 +124,25 @@ def find_by_author(author_id):
     return list(cursor.sort([("created_at", -1), ("_id", -1)]))   # newest first
 
 
+def count_by_author(author_id):
+    return posts_collection.count_documents({"author_id": author_id})
+
+
+def find_recent_by_author(author_id, limit):
+    cursor = posts_collection.find({"author_id": author_id})
+    return list(cursor.sort([("created_at", -1), ("_id", -1)]).limit(limit))
+
+
+def find_recent_for_subjects(post_type, subject_keys, exclude_author_id, limit):
+    # Newest posts of one type for the given subjects (all subjects when the list is empty),
+    # leaving out the user's own posts
+    query = {"post_type": post_type, "author_id": {"$ne": exclude_author_id}}
+    if subject_keys:
+        query["subject_key"] = {"$in": subject_keys}
+    cursor = posts_collection.find(query).sort([("created_at", -1), ("_id", -1)])
+    return list(cursor.limit(limit))
+
+
 def delete_by_id(post_id):
     result = posts_collection.delete_one({"_id": post_id})
     return result.deleted_count == 1
