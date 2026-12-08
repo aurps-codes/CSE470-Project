@@ -11,6 +11,7 @@ otps_collection = db["otps"]
 sessions_collection = db["sessions"]
 course_verifications_collection = db["course_verifications"]
 posts_collection = db["posts"]
+parent_links_collection = db["parent_links"]
 
 
 def create_indexes():
@@ -32,3 +33,10 @@ def create_indexes():
     posts_collection.create_index([("created_at", -1)])
     posts_collection.create_index([("post_type", ASCENDING), ("created_at", -1)])
     posts_collection.create_index("author_id")
+    posts_collection.create_index([("subject_key", ASCENDING), ("created_at", -1)])
+
+    # Parent dashboard: one link per parent-student pair
+    parent_links_collection.create_index(
+        [("parent_id", ASCENDING), ("student_id", ASCENDING)], unique=True
+    )
+    parent_links_collection.create_index("student_id")
