@@ -88,6 +88,16 @@ def find_active_for_subject(teacher_id, subject_key):
     )
 
 
+def count_by_status_for_teacher(teacher_id):
+    # Returns e.g. {"pending": 1, "approved": 2, "rejected": 0}
+    counts = {"pending": 0, "approved": 0, "rejected": 0}
+    for status in counts:
+        counts[status] = course_verifications_collection.count_documents(
+            {"teacher_id": teacher_id, "status": status}
+        )
+    return counts
+
+
 def mark_reviewed(request_id, status, reason, admin_id):
     # The filter "status: pending" makes sure a request can only be reviewed once,
     # even if two admins click at the same moment.

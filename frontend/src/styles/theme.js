@@ -315,6 +315,40 @@ export const styles = {
     flexDirection: "column",
     gap: "10px",
   },
+
+  // ----- Dashboards -----
+  statRow: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+    gap: "10px",
+    marginBottom: "14px",
+  },
+  statBox: {
+    border: "1px solid " + colors.border,
+    borderRadius: "12px",
+    padding: "12px 14px",
+  },
+  statValue: {
+    fontSize: "22px",
+    fontWeight: "700",
+  },
+  statLabel: {
+    fontSize: "13px",
+    color: colors.muted,
+  },
+  inlineForm: {
+    display: "flex",
+    gap: "8px",
+    marginBottom: "12px",
+  },
+  listRow: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: "8px 0",
+    borderBottom: "1px solid " + colors.border,
+    fontSize: "14px",
+  },
 };
 
 // Replaces the "body" rules we would normally put in a CSS file
