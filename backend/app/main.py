@@ -32,5 +32,5 @@ app.include_router(course_verification_routes.router)
 #aishwarja
 app.include_router(post_routes.router)
 
-# role-based dashboards (student, teacher, parent)
+# role-based dashboards (student, teacher, parent, admin) - R3 / F3
 app.include_router(dashboard_routes.router)

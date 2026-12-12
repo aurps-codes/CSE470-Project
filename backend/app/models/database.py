@@ -12,6 +12,7 @@ sessions_collection = db["sessions"]
 course_verifications_collection = db["course_verifications"]
 posts_collection = db["posts"]
 parent_links_collection = db["parent_links"]
+saved_posts_collection = db["saved_posts"]
 
 
 def create_indexes():
@@ -40,3 +41,10 @@ def create_indexes():
         [("parent_id", ASCENDING), ("student_id", ASCENDING)], unique=True
     )
     parent_links_collection.create_index("student_id")
+
+    # Dashboard: a user saves a post only once; the admin charts group users by sign-up date
+    saved_posts_collection.create_index(
+        [("user_id", ASCENDING), ("post_id", ASCENDING)], unique=True
+    )
+    saved_posts_collection.create_index([("user_id", ASCENDING), ("created_at", -1)])
+    users_collection.create_index([("created_at", -1)])
