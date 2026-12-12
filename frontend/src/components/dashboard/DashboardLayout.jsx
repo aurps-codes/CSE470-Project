@@ -1,0 +1,113 @@
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import "../../styles/dashboard.css";
+import { firstName, greeting, initials, todayText } from "../../utils/format";
+import Icon from "./Icon";
+
+// Sidebar links for each role. "soon" links belong to features that are planned
+// in the SRS but not built yet, so they are shown greyed out.
+const NAV = {
+  student: [
+    { to: "/dashboard", label: "Dashboard", icon: "home" },
+    { to: "/posts", label: "Find tutors", icon: "search" },
+    { to: "/posts/new", label: "New request", icon: "plus" },
+    { to: "/my-posts", label: "My requests", icon: "list" },
+    { label: "My classes", icon: "calendar", soon: true },
+    { label: "Homework", icon: "clipboard", soon: true },
+    { label: "Payments", icon: "wallet", soon: true },
+  ],
+  teacher: [
+    { to: "/dashboard", label: "Dashboard", icon: "home" },
+    { to: "/posts", label: "Find students", icon: "search" },
+    { to: "/posts/new", label: "New offer", icon: "plus" },
+    { to: "/my-posts", label: "My offers", icon: "list" },
+    { to: "/verify-course", label: "Verify a course", icon: "shield" },
+    { label: "Schedule", icon: "calendar", soon: true },
+    { label: "Earnings", icon: "wallet", soon: true },
+  ],
+  parent: [
+    { to: "/dashboard", label: "Dashboard", icon: "home" },
+    { to: "/posts", label: "Browse tutors", icon: "search" },
+    { label: "Progress reports", icon: "file", soon: true },
+    { label: "Attendance", icon: "calendar", soon: true },
+  ],
+  admin: [
+    { to: "/dashboard", label: "Overview", icon: "chart" },
+    { to: "/admin/course-verifications", label: "Verifications", icon: "shield" },
+    { to: "/posts", label: "All posts", icon: "list" },
+    { label: "Support tickets", icon: "message", soon: true },
+    { label: "Feedback", icon: "star", soon: true },
+  ],
+};
+
+// Page frame for every dashboard: sidebar on the left, greeting bar on top.
+// `actions` are the buttons shown on the right of the greeting.
+export default function DashboardLayout({ title, subtitle, actions, children }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login");
+  }
+
+  return (
+    <div className="tn-shell">
+      <aside className="tn-sidebar">
+        <Link to="/dashboard" className="tn-brand">
+          <span className="tn-brand-mark">
+            <Icon name="cap" size={18} />
+          </span>
+          TutorNest
+        </Link>
+
+        <div className="tn-nav-label">Menu</div>
+        <nav className="tn-nav">
+          {NAV[user.role].map((item) =>
+            item.soon ? (
+              <span key={item.label} className="tn-nav-link is-disabled" title="Coming in a later sprint">
+                <Icon name={item.icon} />
+                {item.label}
+                <span className="tn-nav-soon">Soon</span>
+              </span>
+            ) : (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end
+                className={({ isActive }) => "tn-nav-link" + (isActive ? " is-active" : "")}
+              >
+                <Icon name={item.icon} />
+                {item.label}
+              </NavLink>
+            )
+          )}
+        </nav>
+
+        <div className="tn-user-card">
+          <div className="tn-avatar">{initials(user.full_name)}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="tn-user-name">{user.full_name}</div>
+            <div className="tn-user-role">{user.role}</div>
+          </div>
+          <button type="button" className="tn-icon-button" onClick={handleLogout} title="Log out" aria-label="Log out">
+            <Icon name="logout" />
+          </button>
+        </div>
+      </aside>
+
+      <main className="tn-main">
+        <div className="tn-topbar">
+          <div>
+            <h1 className="tn-greeting">
+              {title || `${greeting()}, ${firstName(user.full_name)}`}
+            </h1>
+            <p className="tn-subtle">{subtitle || todayText()}</p>
+          </div>
+          {actions && <div className="tn-topbar-actions">{actions}</div>}
+        </div>
+        {children}
+      </main>
+    </div>
+  );
+}

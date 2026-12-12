@@ -7,3 +7,5 @@ backend/uploads/
 .env.local
 mydb.gz
 tutornest.archive
+venv/
+.venv/
