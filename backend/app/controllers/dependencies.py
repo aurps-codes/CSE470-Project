@@ -33,6 +33,12 @@ def require_parent(current_user=Depends(get_current_user)):
     return current_user
 
 
+def require_student_or_teacher(current_user=Depends(get_current_user)):
+    if current_user["role"] not in ("student", "teacher"):
+        raise AppError("Only students and teachers can do this.", 403)
+    return current_user
+
+
 def require_admin(current_user=Depends(get_current_user)):
     if current_user["role"] != "admin":
         raise AppError("Only admins can do this.", 403)
