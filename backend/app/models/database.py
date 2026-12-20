@@ -13,6 +13,10 @@ course_verifications_collection = db["course_verifications"]
 posts_collection = db["posts"]
 parent_links_collection = db["parent_links"]
 saved_posts_collection = db["saved_posts"]
+homework_collection = db["homework"]
+submissions_collection = db["submissions"]
+faqs_collection = db["faqs"]
+chat_messages_collection = db["chat_messages"]
 
 
 def create_indexes():
@@ -48,3 +52,12 @@ def create_indexes():
     )
     saved_posts_collection.create_index([("user_id", ASCENDING), ("created_at", -1)])
     users_collection.create_index([("created_at", -1)])
+
+    # Homework (F2): lists for a teacher and for a student, newest first
+    homework_collection.create_index([("teacher_id", ASCENDING), ("created_at", -1)])
+    homework_collection.create_index([("student_id", ASCENDING), ("created_at", -1)])
+    # A student submits only once per homework
+    submissions_collection.create_index("homework_id", unique=True)
+
+    # Chatbot (F12): a user's chat history in time order
+    chat_messages_collection.create_index([("user_id", ASCENDING), ("timestamp", ASCENDING)])

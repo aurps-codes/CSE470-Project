@@ -22,3 +22,12 @@ UPLOAD_DIR = os.getenv(
 MAX_FILE_MB = 5
 MAX_FILES_PER_REQUEST = 5
 ALLOWED_FILE_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg"]
+
+# AI chatbot (F12). AI_PROVIDER is "gemini" or "groq"; put the matching API key in .env.
+# Without a key the chatbot still works: it answers from the FAQ list only.
+AI_PROVIDER = os.getenv("AI_PROVIDER", "gemini").lower()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+AI_TIMEOUT_SECONDS = 15

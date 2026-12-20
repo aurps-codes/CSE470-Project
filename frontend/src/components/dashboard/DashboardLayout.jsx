@@ -13,7 +13,7 @@ const NAV = {
     { to: "/posts/new", label: "New request", icon: "plus" },
     { to: "/my-posts", label: "My requests", icon: "list" },
     { label: "My classes", icon: "calendar", soon: true },
-    { label: "Homework", icon: "clipboard", soon: true },
+    { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Payments", icon: "wallet", soon: true },
   ],
   teacher: [
@@ -22,12 +22,14 @@ const NAV = {
     { to: "/posts/new", label: "New offer", icon: "plus" },
     { to: "/my-posts", label: "My offers", icon: "list" },
     { to: "/verify-course", label: "Verify a course", icon: "shield" },
+    { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Schedule", icon: "calendar", soon: true },
     { label: "Earnings", icon: "wallet", soon: true },
   ],
   parent: [
     { to: "/dashboard", label: "Dashboard", icon: "home" },
     { to: "/posts", label: "Browse tutors", icon: "search" },
+    { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Progress reports", icon: "file", soon: true },
     { label: "Attendance", icon: "calendar", soon: true },
   ],
