@@ -43,3 +43,10 @@ def require_admin(current_user=Depends(get_current_user)):
     if current_user["role"] != "admin":
         raise AppError("Only admins can do this.", 403)
     return current_user
+
+
+def require_chat_user(current_user=Depends(get_current_user)):
+    # The chatbot is for students, teachers and parents
+    if current_user["role"] not in ("student", "teacher", "parent"):
+        raise AppError("The chatbot is only for students, teachers and parents.", 403)
+    return current_user

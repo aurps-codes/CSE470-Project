@@ -5,9 +5,18 @@ from fastapi.responses import JSONResponse
 from app import config
 from app.exceptions import AppError
 from app.models.database import create_indexes
-from app.routes import auth_routes, course_verification_routes, dashboard_routes, post_routes
+from app.models.faq import seed_default_faqs
+from app.routes import (
+    auth_routes,
+    chatbot_routes,
+    course_verification_routes,
+    dashboard_routes,
+    homework_routes,
+    post_routes,
+)
 
 create_indexes()
+seed_default_faqs()
 
 app = FastAPI(title="TutorNest API")
 
@@ -34,3 +43,9 @@ app.include_router(post_routes.router)
 
 # role-based dashboards (student, teacher, parent, admin) - R3 / F3
 app.include_router(dashboard_routes.router)
+
+# homework: teachers assign, students submit, teachers mark - R2 / F2
+app.include_router(homework_routes.router)
+
+# AI chatbot (FAQ and website guide) - R12 / F12
+app.include_router(chatbot_routes.router)

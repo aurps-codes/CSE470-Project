@@ -27,7 +27,6 @@ const CHECKLIST_LINKS = {
 const COMING_SOON = [
   { title: "Trial requests", feature: "F8", icon: "sparkle", text: "Accept or decline demo class requests." },
   { title: "Schedule", feature: "F18", icon: "calendar", text: "Weekly calendar without double booking." },
-  { title: "Homework", feature: "F2", icon: "clipboard", text: "Assign, collect and mark homework." },
   { title: "Earnings", feature: "F13", icon: "wallet", text: "Monthly income after platform commission." },
 ];
 

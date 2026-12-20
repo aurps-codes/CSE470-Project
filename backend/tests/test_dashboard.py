@@ -243,9 +243,5 @@ class DashboardApiTests(unittest.TestCase):
         self.assertEqual(sum(week["requests"] for week in data["posts_by_week"]), 2)
 
 
-def tearDownModule():
-    database.client.close()
-
-
 if __name__ == "__main__":
     unittest.main()

@@ -10,6 +10,8 @@ import AdminCourseVerificationPage from "./pages/AdminCourseVerificationPage";
 import CreatePostPage from "./pages/CreatePostPage";
 import MyPostsPage from "./pages/MyPostsPage";
 import PostsPage from "./pages/PostsPage";
+import HomeworkPage from "./pages/HomeworkPage";
+import ChatWidget from "./components/ChatWidget";
 
 export default function App() {
   return (
@@ -68,7 +70,16 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/homework"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <HomeworkPage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
+        <ChatWidget />
       </BrowserRouter>
     </AuthProvider>
   );
