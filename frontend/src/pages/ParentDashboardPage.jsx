@@ -17,7 +17,6 @@ import { formatDate, initials, timeAgo } from "../utils/format";
 const COMING_SOON = [
   { title: "Progress reports", feature: "F17", icon: "file", text: "Automatic report twice a month by email." },
   { title: "Attendance", feature: "F20", icon: "calendar", text: "See which classes your child attended." },
-  { title: "Homework scores", feature: "F2", icon: "clipboard", text: "Follow homework and marks." },
   { title: "Payments", feature: "F11", icon: "wallet", text: "Tuition payments made for your child." },
 ];
 
