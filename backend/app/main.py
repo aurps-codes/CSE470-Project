@@ -13,6 +13,8 @@ from app.routes import (
     dashboard_routes,
     homework_routes,
     post_routes,
+    referral_routes,
+    support_routes,
 )
 
 create_indexes()
@@ -49,3 +51,9 @@ app.include_router(homework_routes.router)
 
 # AI chatbot (FAQ and website guide) - R12 / F12
 app.include_router(chatbot_routes.router)
+
+# support tickets: users report problems, the admin replies - R7 / F7
+app.include_router(support_routes.router)
+
+# referrals: share a code, both users earn a discount credit - R15 / F15
+app.include_router(referral_routes.router)

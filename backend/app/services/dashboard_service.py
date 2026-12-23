@@ -4,7 +4,7 @@ Every role gets its own dashboard, built from data the other features create:
     student  -> own requests, best-matching teacher offers, fee insights, parents, saved offers
     teacher  -> verification progress, best-matching student requests, subject demand, saved requests
     parent   -> each linked child's requests and how many teacher offers fit them
-    admin    -> platform totals, weekly sign-ups and posts, top subjects, review queue
+    admin    -> platform totals, weekly sign-ups and posts, top subjects, review queue, support queue
 """
 
 from datetime import datetime, timedelta, timezone
@@ -18,6 +18,7 @@ from app.models import dashboard_queries as queries
 from app.models import parent_link as parent_link_model
 from app.models import post as post_model
 from app.models import saved_post as saved_post_model
+from app.models import support_ticket as ticket_model
 from app.models import user as user_model
 from app.models.parent_link import ParentLink
 from app.models.post import Post
@@ -343,6 +344,7 @@ def get_admin_dashboard(admin):
 
     pending = cv_model.find_by_status("pending")[:5]
     teachers = {user["_id"]: user for user in user_model.find_by_ids([r["teacher_id"] for r in pending])}
+    tickets = ticket_model.count_by_status()
 
     return {
         "full_name": admin["full_name"],
@@ -359,6 +361,9 @@ def get_admin_dashboard(admin):
             "approved_verifications": verifications["approved"],
             "rejected_verifications": verifications["rejected"],
             "parent_links": queries.count_parent_links(),
+            "open_tickets": tickets["open"],
+            "in_progress_tickets": tickets["in_progress"],
+            "resolved_tickets": tickets["resolved"],
         },
         "signups_by_week": signups,
         "posts_by_week": posts,
@@ -379,6 +384,18 @@ def get_admin_dashboard(admin):
                 "created_at": request["created_at"],
             }
             for request in pending
+        ],
+        "support_queue": [
+            {
+                "id": str(ticket["_id"]),
+                "subject": ticket["subject"],
+                "category": ticket["category"],
+                "status": ticket["status"],
+                "user_name": ticket["user_name"],
+                "has_update": not ticket["seen_by_admin"],
+                "updated_at": ticket["updated_at"],
+            }
+            for ticket in ticket_model.find_needing_attention(5)
         ],
     }
 

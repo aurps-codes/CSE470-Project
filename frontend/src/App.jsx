@@ -11,6 +11,10 @@ import CreatePostPage from "./pages/CreatePostPage";
 import MyPostsPage from "./pages/MyPostsPage";
 import PostsPage from "./pages/PostsPage";
 import HomeworkPage from "./pages/HomeworkPage";
+import SupportPage from "./pages/SupportPage";
+import TicketDetailPage from "./pages/TicketDetailPage";
+import AdminSupportPage from "./pages/AdminSupportPage";
+import ReferralPage from "./pages/ReferralPage";
 import ChatWidget from "./components/ChatWidget";
 
 export default function App() {
@@ -75,6 +79,38 @@ export default function App() {
             element={
               <ProtectedRoute role={["student", "teacher", "parent"]}>
                 <HomeworkPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/support"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <SupportPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/support/:ticketId"
+            element={
+              <ProtectedRoute>
+                <TicketDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/support"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminSupportPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/referrals"
+            element={
+              <ProtectedRoute role={["student", "teacher"]}>
+                <ReferralPage />
               </ProtectedRoute>
             }
           />

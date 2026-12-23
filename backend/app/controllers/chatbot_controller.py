@@ -9,7 +9,7 @@ HISTORY_LIMIT = 50
 
 SUPPORT_REPLY = (
     "Sorry, I could not find an answer to that. "
-    "Please contact TutorNest support (the admin) and they will help you."
+    "Please open a ticket on the 'Help & support' page and the admin will help you."
 )
 
 # Words that say nothing about the topic, ignored when matching a question with the FAQs
@@ -24,8 +24,12 @@ WEBSITE_GUIDE = (
     "Everyone signs up and logs in with an email OTP. Each role has its own dashboard. "
     "Students post tuition requests; teachers (after the admin verifies a course) post teaching offers. "
     "Teachers assign homework and students submit it on the Homework page. "
+    "Students, teachers and parents report problems to the admin on the 'Help & support' page "
+    "by opening a support ticket; the admin replies there and marks it open, in progress or resolved. "
+    "Students and teachers have a referral code on the 'Refer & earn' page; when a friend signs up with it "
+    "and makes a first payment, both get a discount credit for future payments. "
     "Planned but not available yet: free trial classes, video classes, payments, scheduling, "
-    "reviews, progress reports and support tickets."
+    "reviews and progress reports."
 )
 
 

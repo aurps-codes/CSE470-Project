@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { HorizontalBars, WeeklyBarChart } from "../components/dashboard/Charts";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import Icon from "../components/dashboard/Icon";
+import { TicketStatusBadge } from "../components/support/SupportParts";
 import {
   ComingSoon,
   DashboardSkeleton,
@@ -20,7 +21,6 @@ const OFFER_COLOR = "#f47230";
 const SIGNUP_COLOR = "#4f46e5";
 
 const COMING_SOON = [
-  { title: "Support tickets", feature: "F7", icon: "message", text: "Reply to user reports and track their status." },
   { title: "Feedback quality", feature: "F14", icon: "star", text: "Average ratings and flagged reviews." },
   { title: "Payments", feature: "F11", icon: "wallet", text: "Transactions and platform commission." },
   { title: "Notifications", feature: "F19", icon: "bell", text: "Reminders for sessions and approvals." },
@@ -170,7 +170,42 @@ export default function AdminDashboardPage() {
           )}
         </Panel>
 
-        <Panel className="tn-span-12" title="Newest members">
+        <Panel
+          className="tn-span-4"
+          title="Support queue"
+          subtitle={`${stats.open_tickets} open · ${stats.in_progress_tickets} in progress`}
+          action={
+            <Link to="/admin/support" className="tn-link">
+              Open inbox
+            </Link>
+          }
+        >
+          {data.support_queue.length === 0 ? (
+            <EmptyState icon="check" title="No open tickets" text="Nobody is waiting for support." />
+          ) : (
+            <div className="tn-list">
+              {data.support_queue.map((ticket) => (
+                <Link key={ticket.id} to={"/support/" + ticket.id} className="tn-ticket-row">
+                  <div className="tn-avatar is-small">{initials(ticket.user_name)}</div>
+                  <div className="tn-row-main">
+                    <div className="tn-row-title">
+                      {ticket.has_update && <span className="tn-dot" aria-label="New update" />}
+                      {ticket.subject}
+                    </div>
+                    <div className="tn-row-sub">
+                      {ticket.user_name} · {timeAgo(ticket.updated_at)}
+                    </div>
+                  </div>
+                  <div className="tn-row-end">
+                    <TicketStatusBadge status={ticket.status} />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <Panel className="tn-span-8" title="Newest members">
           {data.recent_users.length === 0 ? (
             <EmptyState icon="users" title="No users yet" />
           ) : (
