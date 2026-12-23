@@ -409,11 +409,10 @@ function MonthView({ calendar, grid, shownMonth, today, role, onMove, onToday, o
     days.push(addDays(grid.start, i));
   }
 
-  const holidaySource = loaded
-    ? calendar.holiday_source === "unavailable"
+   const holidaySource =
+    loaded && calendar.holiday_source === "unavailable"
       ? `Public holidays (${calendar.holiday_country}) could not be loaded from NagerAPI right now.`
-      : `Public holidays (${calendar.holiday_country}) from NagerAPI.`
-    : "";
+      : "";
 
   const navigation = (
     <div style={{ display: "flex", gap: 6 }}>
@@ -430,7 +429,7 @@ function MonthView({ calendar, grid, shownMonth, today, role, onMove, onToday, o
   );
 
   return (
-    <Panel title={`${MONTHS[shownMonth.month]} ${shownMonth.year}`} subtitle={holidaySource || "Loading..."} action={navigation}>
+    <Panel title={`${MONTHS[shownMonth.month]} ${shownMonth.year}`} subtitle={loaded ? holidaySource : "Loading..."} action={navigation}>
       <div style={{ overflowX: "auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(92px, 1fr))", gap: 4, minWidth: 660 }}>
           {DAY_NAMES.map((name) => (
