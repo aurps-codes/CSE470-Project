@@ -153,6 +153,9 @@ class AdminStats(BaseModel):
     approved_verifications: int
     rejected_verifications: int
     parent_links: int
+    open_tickets: int
+    in_progress_tickets: int
+    resolved_tickets: int
 
 
 class WeeklyCount(BaseModel):
@@ -182,6 +185,16 @@ class PendingVerification(BaseModel):
     created_at: datetime
 
 
+class SupportQueueItem(BaseModel):
+    id: str
+    subject: str
+    category: str
+    status: str
+    user_name: str
+    has_update: bool
+    updated_at: datetime
+
+
 class AdminDashboardResponse(BaseModel):
     full_name: str
     member_since: datetime
@@ -191,3 +204,4 @@ class AdminDashboardResponse(BaseModel):
     top_subjects: List[SubjectCount]
     recent_users: List[RecentUser]
     pending_queue: List[PendingVerification]
+    support_queue: List[SupportQueueItem]

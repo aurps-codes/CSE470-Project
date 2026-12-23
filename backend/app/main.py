@@ -14,7 +14,12 @@ from app.routes import (
     dashboard_routes,
     homework_routes,
     post_routes,
+<<<<<<< HEAD
     review_routes,
+=======
+    referral_routes,
+    support_routes,
+>>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03
 )
 
 create_indexes()
@@ -52,8 +57,16 @@ app.include_router(homework_routes.router)
 # AI chatbot (FAQ and website guide) - R12 / F12
 app.include_router(chatbot_routes.router)
 
+<<<<<<< HEAD
 #aurpita - sprint 2
 # conflict-free class scheduling with NagerAPI public holidays - R18 / F18
 app.include_router(calendar_routes.router)
 # students rate teachers - R10 / F10
 app.include_router(review_routes.router)
+=======
+# support tickets: users report problems, the admin replies - R7 / F7
+app.include_router(support_routes.router)
+
+# referrals: share a code, both users earn a discount credit - R15 / F15
+app.include_router(referral_routes.router)
+>>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03

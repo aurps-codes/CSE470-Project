@@ -11,8 +11,15 @@ import CreatePostPage from "./pages/CreatePostPage";
 import MyPostsPage from "./pages/MyPostsPage";
 import PostsPage from "./pages/PostsPage";
 import HomeworkPage from "./pages/HomeworkPage";
+<<<<<<< HEAD
 import CalendarPage from "./pages/CalendarPage";
 import TutorProfilePage from "./pages/TutorProfilePage";
+=======
+import SupportPage from "./pages/SupportPage";
+import TicketDetailPage from "./pages/TicketDetailPage";
+import AdminSupportPage from "./pages/AdminSupportPage";
+import ReferralPage from "./pages/ReferralPage";
+>>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03
 import ChatWidget from "./components/ChatWidget";
 
 export default function App() {
@@ -80,20 +87,51 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+<<<<<<< HEAD
           {/* Aurpita, sprint 2: class schedule (F18) and teacher reviews (F10) */}
           <Route
             path="/schedule"
             element={
               <ProtectedRoute role={["student", "teacher", "parent"]}>
                 <CalendarPage />
+=======
+          <Route
+            path="/support"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <SupportPage />
+>>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03
               </ProtectedRoute>
             }
           />
           <Route
+<<<<<<< HEAD
             path="/teachers/:teacherId"
             element={
               <ProtectedRoute>
                 <TutorProfilePage />
+=======
+            path="/support/:ticketId"
+            element={
+              <ProtectedRoute>
+                <TicketDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/support"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminSupportPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/referrals"
+            element={
+              <ProtectedRoute role={["student", "teacher"]}>
+                <ReferralPage />
+>>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03
               </ProtectedRoute>
             }
           />

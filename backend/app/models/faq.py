@@ -59,8 +59,14 @@ DEFAULT_FAQS = [
     ),
     FAQ(
         "How do payments work?",
-        "Online payments (SSLCommerz or Stripe), payment history and referral discounts are planned "
-        "features and are not available yet.",
+        "Online payments (SSLCommerz or Stripe) and payment history are planned features and are not "
+        "available yet. Referral credits you earn now are saved and will be taken off your future payments.",
+    ),
+    FAQ(
+        "How does the referral program work?",
+        "Students and teachers can open 'Refer & earn' to find their personal referral code and sign-up link. "
+        "When a friend signs up with your code and makes their first payment, you both get a discount credit "
+        "that is taken off future payments.",
     ),
     FAQ(
         "How do I get a free trial class?",
@@ -69,7 +75,10 @@ DEFAULT_FAQS = [
     ),
     FAQ(
         "How can I contact support?",
-        "Support tickets are planned and not available yet. For now, please contact the TutorNest admin.",
+        "Open 'Help & support' from the menu, choose what the problem is about (website, account, "
+        "payment, class, tutor or other), describe it and attach screenshots if you like. The admin "
+        "replies on the ticket and you also get an email. You can reply back, and mark the ticket "
+        "resolved once your problem is fixed.",
     ),
 ]
 
@@ -80,6 +89,27 @@ def find_all():
     return list(faqs_collection.find().sort("_id", 1))
 
 
+OUTDATED_ANSWERS = {
+    "How can I contact support?": (
+        "Support tickets are planned and not available yet. For now, please contact the TutorNest admin."
+    ),
+    "How do payments work?": (
+        "Online payments (SSLCommerz or Stripe), payment history and referral discounts are planned "
+        "features and are not available yet."
+    ),
+}
+
+
 def seed_default_faqs():
     if faqs_collection.count_documents({}) == 0:
         faqs_collection.insert_many([faq.to_document() for faq in DEFAULT_FAQS])
+        return
+
+    for faq in DEFAULT_FAQS:
+        if faq.question in OUTDATED_ANSWERS:
+            faqs_collection.update_one(
+                {"question": faq.question, "answer": OUTDATED_ANSWERS[faq.question]},
+                {"$set": {"answer": faq.answer}},
+            )
+        if faqs_collection.count_documents({"question": faq.question}, limit=1) == 0:
+            faqs_collection.insert_one(faq.to_document())

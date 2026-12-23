@@ -17,10 +17,16 @@ homework_collection = db["homework"]
 submissions_collection = db["submissions"]
 faqs_collection = db["faqs"]
 chat_messages_collection = db["chat_messages"]
+<<<<<<< HEAD
 # Aurpita, sprint 2. "sessions" above holds login sessions, so classes get their own name.
 class_sessions_collection = db["class_sessions"]      # F18: one document per scheduled class
 public_holidays_collection = db["public_holidays"]    # F18: NagerAPI answers, saved per country and year
 reviews_collection = db["reviews"]                    # F10: a student's rating of a teacher
+=======
+support_tickets_collection = db["support_tickets"]
+referrals_collection = db["referrals"]
+discount_credits_collection = db["discount_credits"]
+>>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03
 
 
 def create_indexes():
@@ -66,6 +72,7 @@ def create_indexes():
     # Chatbot (F12): a user's chat history in time order
     chat_messages_collection.create_index([("user_id", ASCENDING), ("timestamp", ASCENDING)])
 
+<<<<<<< HEAD
     # Class schedule (F18). These two indexes also make "my classes in time order" fast.
     # They are the last guard against double booking (e.g. a double click): a teacher or a
     # student cannot have two scheduled classes that start at the same moment. Only
@@ -91,3 +98,17 @@ def create_indexes():
         [("student_id", ASCENDING), ("teacher_id", ASCENDING)], unique=True
     )
     reviews_collection.create_index([("teacher_id", ASCENDING), ("created_at", -1)])
+=======
+    # Support tickets (F7)
+    support_tickets_collection.create_index([("user_id", ASCENDING), ("updated_at", -1)])
+    support_tickets_collection.create_index([("status", ASCENDING), ("updated_at", -1)])
+    support_tickets_collection.create_index("seen_by_admin")
+
+    # Referrals (F15): one code per user, one referrer per new user
+    users_collection.create_index(
+        "referral_code", unique=True, partialFilterExpression={"referral_code": {"$type": "string"}}
+    )
+    referrals_collection.create_index("referred_id", unique=True)
+    referrals_collection.create_index([("referrer_id", ASCENDING), ("created_at", -1)])
+    discount_credits_collection.create_index([("user_id", ASCENDING), ("created_at", ASCENDING)])
+>>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03

@@ -45,6 +45,12 @@ def require_admin(current_user=Depends(get_current_user)):
     return current_user
 
 
+def require_support_user(current_user=Depends(get_current_user)):
+    if current_user["role"] not in ("student", "teacher", "parent"):
+        raise AppError("Only students, teachers and parents can open support tickets.", 403)
+    return current_user
+
+
 def require_chat_user(current_user=Depends(get_current_user)):
     # The chatbot is for students, teachers and parents
     if current_user["role"] not in ("student", "teacher", "parent"):

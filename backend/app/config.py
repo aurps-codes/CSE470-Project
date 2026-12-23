@@ -10,6 +10,9 @@ OTP_MINUTES = int(os.getenv("OTP_MINUTES", "5"))
 OTP_MAX_ATTEMPTS = 5
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
+REFERRAL_CREDIT_AMOUNT = int(os.getenv("REFERRAL_CREDIT_AMOUNT", "200"))
+DEMO_TOOLS_ENABLED = os.getenv("DEMO_TOOLS_ENABLED", "false").lower() == "true"
+
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
 SMTP_USER = os.getenv("SMTP_USER", "")

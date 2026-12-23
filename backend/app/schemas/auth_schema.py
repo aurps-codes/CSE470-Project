@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -7,6 +7,7 @@ class SignupRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=64)
     role: Literal["student", "teacher", "parent"]   # admin cannot self-register
+    referral_code: Optional[str] = Field(default=None, max_length=20)
 
 
 class LoginRequest(BaseModel):
