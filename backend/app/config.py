@@ -45,3 +45,10 @@ NAGER_API_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}"
 HOLIDAY_COUNTRY = os.getenv("HOLIDAY_COUNTRY", "BD")   # ISO country code
 HOLIDAY_CACHE_DAYS = 7               # ask NagerAPI again after this many days
 NAGER_TIMEOUT_SECONDS = 10
+
+# Video rooms (R9) and attendance (R20)
+JITSI_DOMAIN = os.getenv("JITSI_DOMAIN", "meet.jit.si")   # server that hosts the video calls
+CLASS_JOIN_EARLY_MINUTES = 10    # room and check-in open this long before a class
+CLASS_JOIN_LATE_MINUTES = 15     # room stays open this long after a class
+CHECKOUT_EARLY_MINUTES = 10      # check-out opens this long before the end
+CHECKOUT_LATE_HOURS = 2          # and closes this long after it

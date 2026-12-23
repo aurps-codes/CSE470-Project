@@ -555,6 +555,9 @@ function ClassRow({ item, role, onChange }) {
         {error && <div className="tn-alert is-error" style={{ marginTop: 6 }}>{error}</div>}
       </div>
       <div className="tn-row-end" style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <Link className="tn-link" to={"/classes/" + item.id}>
+          Open class
+        </Link>
         <a className="tn-link" href={calendarService.googleCalendarLink(item, otherPerson)} target="_blank" rel="noreferrer">
           Add to Google Calendar
         </a>

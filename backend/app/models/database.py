@@ -26,7 +26,16 @@ referrals_collection = db["referrals"]
 discount_credits_collection = db["discount_credits"]
 
 
+# Asir, sprint 2
+class_rooms_collection = db["class_rooms"]      # F9: the video room of a class
+attendance_collection = db["attendance"]       # F20: check-in / check-out of a class
+
+
 def create_indexes():
+    # Video rooms (F9) and attendance (F20): one of each per class
+    class_rooms_collection.create_index("class_id", unique=True)
+    attendance_collection.create_index("class_id", unique=True)
+
     users_collection.create_index("email", unique=True)
 
     otps_collection.create_index(
