@@ -7,6 +7,7 @@ from app.exceptions import AppError
 from app.models.database import create_indexes
 from app.models.faq import seed_default_faqs
 from app.routes import (
+    attendance_routes,
     auth_routes,
     calendar_routes,
     chatbot_routes,
@@ -16,6 +17,7 @@ from app.routes import (
     post_routes,
     review_routes,
     referral_routes,
+    room_routes,
     support_routes,
 )
 
@@ -64,3 +66,7 @@ app.include_router(support_routes.router)
 
 # referrals: share a code, both users earn a discount credit - R15 / F15
 app.include_router(referral_routes.router)
+
+# video rooms (R9 / F9) and attendance check-in/out (R20 / F20) - Asir, sprint 2
+app.include_router(room_routes.router)
+app.include_router(attendance_routes.router)

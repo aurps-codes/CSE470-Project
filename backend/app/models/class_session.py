@@ -131,6 +131,11 @@ def find_upcoming_for_user(user_id, now):
     return list(class_sessions_collection.find(query).sort("start_at", 1))
 
 
+def find_by_id(class_id):
+    # class_id is an ObjectId
+    return class_sessions_collection.find_one({"_id": class_id})
+
+
 def find_series(series_id):
     try:
         object_id = ObjectId(series_id)

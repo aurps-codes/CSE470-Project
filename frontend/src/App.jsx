@@ -17,6 +17,8 @@ import SupportPage from "./pages/SupportPage";
 import TicketDetailPage from "./pages/TicketDetailPage";
 import AdminSupportPage from "./pages/AdminSupportPage";
 import ReferralPage from "./pages/ReferralPage";
+import AttendancePage from "./pages/AttendancePage";
+import VideoRoomPage from "./pages/VideoRoomPage";
 import ChatWidget from "./components/ChatWidget";
 
 export default function App() {
@@ -121,6 +123,22 @@ export default function App() {
             element={
               <ProtectedRoute role={["student", "teacher", "parent"]}>
                 <CalendarPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attendance"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <AttendancePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/classes/:classId"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <VideoRoomPage />
               </ProtectedRoute>
             }
           />
