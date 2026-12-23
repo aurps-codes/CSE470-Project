@@ -31,3 +31,14 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 AI_TIMEOUT_SECONDS = 15
+
+# Class scheduling (F18). Class times are typed and shown in Bangladesh time (UTC+6, no
+# daylight saving), and saved in the database in UTC like every other date.
+CLASS_UTC_OFFSET_HOURS = 6
+CLASS_TIMEZONE_NAME = "Asia/Dhaka"
+
+# Public holidays come from NagerAPI (free, no API key): https://date.nager.at
+NAGER_API_URL = "https://date.nager.at/api/v3/PublicHolidays/{year}/{country}"
+HOLIDAY_COUNTRY = os.getenv("HOLIDAY_COUNTRY", "BD")   # ISO country code
+HOLIDAY_CACHE_DAYS = 7               # ask NagerAPI again after this many days
+NAGER_TIMEOUT_SECONDS = 10
