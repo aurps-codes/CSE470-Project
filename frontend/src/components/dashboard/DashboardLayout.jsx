@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import * as supportService from "../../services/supportService";
 import "../../styles/dashboard.css";
 import { firstName, greeting, initials, todayText } from "../../utils/format";
 import Icon from "./Icon";
@@ -15,6 +17,8 @@ const NAV = {
     { label: "My classes", icon: "calendar", soon: true },
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Payments", icon: "wallet", soon: true },
+    { to: "/referrals", label: "Refer & earn", icon: "link" },
+    { to: "/support", label: "Help & support", icon: "message", support: true },
   ],
   teacher: [
     { to: "/dashboard", label: "Dashboard", icon: "home" },
@@ -25,6 +29,8 @@ const NAV = {
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Schedule", icon: "calendar", soon: true },
     { label: "Earnings", icon: "wallet", soon: true },
+    { to: "/referrals", label: "Refer & earn", icon: "link" },
+    { to: "/support", label: "Help & support", icon: "message", support: true },
   ],
   parent: [
     { to: "/dashboard", label: "Dashboard", icon: "home" },
@@ -32,21 +38,36 @@ const NAV = {
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Progress reports", icon: "file", soon: true },
     { label: "Attendance", icon: "calendar", soon: true },
+    { to: "/support", label: "Help & support", icon: "message", support: true },
   ],
   admin: [
     { to: "/dashboard", label: "Overview", icon: "chart" },
     { to: "/admin/course-verifications", label: "Verifications", icon: "shield" },
     { to: "/posts", label: "All posts", icon: "list" },
-    { label: "Support tickets", icon: "message", soon: true },
+    { to: "/admin/support", label: "Support tickets", icon: "message", support: true },
     { label: "Feedback", icon: "star", soon: true },
   ],
 };
 
 // Page frame for every dashboard: sidebar on the left, greeting bar on top.
 // `actions` are the buttons shown on the right of the greeting.
-export default function DashboardLayout({ title, subtitle, actions, children }) {
+export default function DashboardLayout({ title, subtitle, actions, children, refreshKey }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [unreadTickets, setUnreadTickets] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    supportService
+      .getUnreadCount()
+      .then((data) => {
+        if (!ignore) setUnreadTickets(data.count);
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, [refreshKey]);
 
   async function handleLogout() {
     await logout();
@@ -76,11 +97,16 @@ export default function DashboardLayout({ title, subtitle, actions, children }) 
               <NavLink
                 key={item.to}
                 to={item.to}
-                end
+                end={!item.support}
                 className={({ isActive }) => "tn-nav-link" + (isActive ? " is-active" : "")}
               >
                 <Icon name={item.icon} />
                 {item.label}
+                {item.support && unreadTickets > 0 && (
+                  <span className="tn-nav-count" title={`${unreadTickets} ticket(s) with new activity`}>
+                    {unreadTickets}
+                  </span>
+                )}
               </NavLink>
             )
           )}

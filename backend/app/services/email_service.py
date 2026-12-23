@@ -18,7 +18,29 @@ def send_otp_email(to_email, otp_code, purpose):
         f"Your TutorNest OTP is {otp_code}.\n"
         f"It is valid for {config.OTP_MINUTES} minutes. Do not share it with anyone."
     )
+    _send(message)
 
+
+def send_support_update_email(to_email, full_name, ticket_subject, status_label, reply):
+    if config.SMTP_USER == "" or config.SMTP_PASSWORD == "":
+        print(f"[DEV] Support update for {to_email}: '{ticket_subject}' is {status_label}. Reply: {reply}")
+        return
+
+    body = f"Hi {full_name},\n\nThere is an update on your support ticket \"{ticket_subject}\".\n"
+    body += f"Status: {status_label}\n"
+    if reply:
+        body += f"\nMessage from the TutorNest admin:\n{reply}\n"
+    body += f"\nOpen TutorNest to see the full conversation: {config.FRONTEND_URL}/support\n"
+
+    message = EmailMessage()
+    message["Subject"] = f"Support ticket update: {ticket_subject}"
+    message["From"] = config.SMTP_USER
+    message["To"] = to_email
+    message.set_content(body)
+    _send(message)
+
+
+def _send(message):
     try:
         with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT) as server:
             server.login(config.SMTP_USER, config.SMTP_PASSWORD)

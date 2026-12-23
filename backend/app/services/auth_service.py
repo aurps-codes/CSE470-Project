@@ -9,7 +9,7 @@ from app.models import session as session_model
 from app.models import user as user_model
 from app.models.session import Session
 from app.models.user import User
-from app.services import otp_service
+from app.services import otp_service, referral_service
 
 
 def _hash_password(password):
@@ -38,12 +38,20 @@ def signup(data, background_tasks):
     if existing is not None and existing["is_verified"]:
         raise AppError("An account with this email already exists.", 409)
 
+    referrer = referral_service.referrer_for_signup(data.referral_code, data.role)
+
     if existing is not None:
         # Signed up before but never verified, so start fresh
         user_model.delete_by_email(email)
-    
 
-    user = User(data.full_name.strip(), email, _hash_password(data.password), data.role)
+
+    user = User(
+        data.full_name.strip(),
+        email,
+        _hash_password(data.password),
+        data.role,
+        referred_by=referrer["_id"] if referrer else None,
+    )
     user_model.insert_user(user)
     otp_service.send_new_otp(email, "signup", background_tasks)
 
@@ -73,6 +81,7 @@ def verify_otp(data):
 
     if data.purpose == "signup":
         user_model.mark_verified(email)
+        referral_service.record_referral(user)
 
     token = _create_session(user)
     return {"token": token, "user": User.to_public(user)}

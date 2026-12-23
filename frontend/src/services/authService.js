@@ -1,11 +1,12 @@
 import { apiRequest } from "./api";
 
-export function signup(fullName, email, password, role) {
+export function signup(fullName, email, password, role, referralCode = "") {
   return apiRequest("/auth/signup", "POST", {
     full_name: fullName,
     email: email,
     password: password,
     role: role,
+    referral_code: referralCode || null,
   });
 }
 

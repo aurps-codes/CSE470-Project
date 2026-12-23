@@ -1,16 +1,19 @@
 from datetime import datetime, timezone
 
+from pymongo.errors import DuplicateKeyError
+
 from app.models.database import users_collection
 
 
 class User:
-    def __init__(self, full_name, email, password_hash, role):
+    def __init__(self, full_name, email, password_hash, role, referred_by=None):
         self.full_name = full_name
         self.email = email
         self.password_hash = password_hash
-        self.role = role              
+        self.role = role
         self.is_verified = False
         self.verified_subjects = []   # filled when the admin approves a course verification
+        self.referred_by = referred_by
         self.created_at = datetime.now(timezone.utc)
 
     def to_document(self):
@@ -21,6 +24,7 @@ class User:
             "role": self.role,
             "is_verified": self.is_verified,
             "verified_subjects": self.verified_subjects,
+            "referred_by": self.referred_by,
             "created_at": self.created_at,
         }
 
@@ -60,6 +64,21 @@ def mark_verified(email):
 
 def delete_by_email(email):
     users_collection.delete_one({"email": email})
+
+
+def find_by_referral_code(code):
+    return users_collection.find_one({"referral_code": code})
+
+
+def set_referral_code(user_id, code):
+    try:
+        result = users_collection.update_one(
+            {"_id": user_id, "referral_code": {"$exists": False}},
+            {"$set": {"referral_code": code}},
+        )
+    except DuplicateKeyError:
+        return False
+    return result.modified_count == 1
 
 
 def add_verified_subject(user_id, subject):
