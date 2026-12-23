@@ -11,6 +11,8 @@ import CreatePostPage from "./pages/CreatePostPage";
 import MyPostsPage from "./pages/MyPostsPage";
 import PostsPage from "./pages/PostsPage";
 import HomeworkPage from "./pages/HomeworkPage";
+import CalendarPage from "./pages/CalendarPage";
+import TutorProfilePage from "./pages/TutorProfilePage";
 import SupportPage from "./pages/SupportPage";
 import TicketDetailPage from "./pages/TicketDetailPage";
 import AdminSupportPage from "./pages/AdminSupportPage";
@@ -111,6 +113,22 @@ export default function App() {
             element={
               <ProtectedRoute role={["student", "teacher"]}>
                 <ReferralPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/schedule"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <CalendarPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers/:teacherId"
+            element={
+              <ProtectedRoute>
+                <TutorProfilePage />
               </ProtectedRoute>
             }
           />

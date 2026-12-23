@@ -17,6 +17,10 @@ homework_collection = db["homework"]
 submissions_collection = db["submissions"]
 faqs_collection = db["faqs"]
 chat_messages_collection = db["chat_messages"]
+# Aurpita, sprint 2. "sessions" above holds login sessions, so classes get their own name.
+class_sessions_collection = db["class_sessions"]      # F18: one document per scheduled class
+public_holidays_collection = db["public_holidays"]    # F18: NagerAPI answers, saved per country and year
+reviews_collection = db["reviews"]                    # F10: a student's rating of a teacher
 support_tickets_collection = db["support_tickets"]
 referrals_collection = db["referrals"]
 discount_credits_collection = db["discount_credits"]
@@ -65,6 +69,31 @@ def create_indexes():
     # Chatbot (F12): a user's chat history in time order
     chat_messages_collection.create_index([("user_id", ASCENDING), ("timestamp", ASCENDING)])
 
+    # Class schedule (F18). These two indexes also make "my classes in time order" fast.
+    # They are the last guard against double booking (e.g. a double click): a teacher or a
+    # student cannot have two scheduled classes that start at the same moment. Only
+    # "scheduled" classes count, so a cancelled class (F16, sprint 3) frees its time again.
+    class_sessions_collection.create_index("series_id")
+    only_scheduled = {"status": "scheduled"}
+    class_sessions_collection.create_index(
+        [("teacher_id", ASCENDING), ("start_at", ASCENDING)],
+        unique=True, partialFilterExpression=only_scheduled, name="one_class_per_teacher_slot",
+    )
+    class_sessions_collection.create_index(
+        [("student_id", ASCENDING), ("start_at", ASCENDING)],
+        unique=True, partialFilterExpression=only_scheduled, name="one_class_per_student_slot",
+    )
+
+    # NagerAPI holidays (F18): one saved answer per country and year
+    public_holidays_collection.create_index(
+        [("country", ASCENDING), ("year", ASCENDING)], unique=True
+    )
+
+    # Reviews (F10): one review per student per teacher; a teacher's reviews newest first
+    reviews_collection.create_index(
+        [("student_id", ASCENDING), ("teacher_id", ASCENDING)], unique=True
+    )
+    reviews_collection.create_index([("teacher_id", ASCENDING), ("created_at", -1)])
     # Support tickets (F7)
     support_tickets_collection.create_index([("user_id", ASCENDING), ("updated_at", -1)])
     support_tickets_collection.create_index([("status", ASCENDING), ("updated_at", -1)])

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { styles } from "../styles/theme";
 
 function formatDate(isoText, timeZone) {
@@ -62,7 +63,16 @@ export default function PostCard({ post, onDelete }) {
 
       <div style={styles.postFooter}>
         <span>
-          By {post.author_name} &middot; {formatDate(post.created_at)}
+          By{" "}
+          {isOffer ? (
+            // A teacher's name opens their profile with ratings and reviews (F10)
+            <Link to={"/teachers/" + post.author_id} style={styles.link}>
+              {post.author_name}
+            </Link>
+          ) : (
+            post.author_name
+          )}{" "}
+          &middot; {formatDate(post.created_at)}
         </span>
         {onDelete && (
           <button

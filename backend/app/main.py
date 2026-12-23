@@ -8,11 +8,13 @@ from app.models.database import create_indexes
 from app.models.faq import seed_default_faqs
 from app.routes import (
     auth_routes,
+    calendar_routes,
     chatbot_routes,
     course_verification_routes,
     dashboard_routes,
     homework_routes,
     post_routes,
+    review_routes,
     referral_routes,
     support_routes,
 )
@@ -52,6 +54,11 @@ app.include_router(homework_routes.router)
 # AI chatbot (FAQ and website guide) - R12 / F12
 app.include_router(chatbot_routes.router)
 
+#aurpita - sprint 2
+# conflict-free class scheduling with NagerAPI public holidays - R18 / F18
+app.include_router(calendar_routes.router)
+# students rate teachers - R10 / F10
+app.include_router(review_routes.router)
 # support tickets: users report problems, the admin replies - R7 / F7
 app.include_router(support_routes.router)
 

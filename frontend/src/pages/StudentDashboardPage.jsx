@@ -26,7 +26,6 @@ const CHECKLIST_LINKS = {
 
 const COMING_SOON = [
   { title: "Free trial class", feature: "F8", icon: "sparkle", text: "Request a demo class before you commit." },
-  { title: "My classes", feature: "F18", icon: "calendar", text: "Your weekly schedule and upcoming sessions." },
   { title: "Payments", feature: "F11", icon: "wallet", text: "Pay tutors online and see your history." },
 ];
 

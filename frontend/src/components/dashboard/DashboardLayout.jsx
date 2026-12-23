@@ -14,7 +14,7 @@ const NAV = {
     { to: "/posts", label: "Find tutors", icon: "search" },
     { to: "/posts/new", label: "New request", icon: "plus" },
     { to: "/my-posts", label: "My requests", icon: "list" },
-    { label: "My classes", icon: "calendar", soon: true },
+    { to: "/schedule", label: "My classes", icon: "calendar" },
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Payments", icon: "wallet", soon: true },
     { to: "/referrals", label: "Refer & earn", icon: "link" },
@@ -27,7 +27,8 @@ const NAV = {
     { to: "/my-posts", label: "My offers", icon: "list" },
     { to: "/verify-course", label: "Verify a course", icon: "shield" },
     { to: "/homework", label: "Homework", icon: "clipboard" },
-    { label: "Schedule", icon: "calendar", soon: true },
+    { to: "/schedule", label: "Schedule", icon: "calendar" },
+    { to: "/teachers/me", label: "My reviews", icon: "star" },
     { label: "Earnings", icon: "wallet", soon: true },
     { to: "/referrals", label: "Refer & earn", icon: "link" },
     { to: "/support", label: "Help & support", icon: "message", support: true },
@@ -37,7 +38,8 @@ const NAV = {
     { to: "/posts", label: "Browse tutors", icon: "search" },
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Progress reports", icon: "file", soon: true },
-    { label: "Attendance", icon: "calendar", soon: true },
+    { to: "/schedule", label: "Classes", icon: "calendar" },
+    { label: "Attendance", icon: "check", soon: true },
     { to: "/support", label: "Help & support", icon: "message", support: true },
   ],
   admin: [
@@ -48,7 +50,6 @@ const NAV = {
     { label: "Feedback", icon: "star", soon: true },
   ],
 };
-
 // Page frame for every dashboard: sidebar on the left, greeting bar on top.
 // `actions` are the buttons shown on the right of the greeting.
 export default function DashboardLayout({ title, subtitle, actions, children, refreshKey }) {
