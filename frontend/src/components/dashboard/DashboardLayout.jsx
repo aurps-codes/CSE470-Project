@@ -38,13 +38,9 @@ const NAV = {
     { to: "/posts", label: "Browse tutors", icon: "search" },
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Progress reports", icon: "file", soon: true },
-<<<<<<< HEAD
     { to: "/schedule", label: "Classes", icon: "calendar" },
     { label: "Attendance", icon: "check", soon: true },
-=======
-    { label: "Attendance", icon: "calendar", soon: true },
     { to: "/support", label: "Help & support", icon: "message", support: true },
->>>>>>> 6083679864e0a338f5fee09b02623b4161a22e03
   ],
   admin: [
     { to: "/dashboard", label: "Overview", icon: "chart" },
