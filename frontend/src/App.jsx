@@ -11,6 +11,8 @@ import CreatePostPage from "./pages/CreatePostPage";
 import MyPostsPage from "./pages/MyPostsPage";
 import PostsPage from "./pages/PostsPage";
 import HomeworkPage from "./pages/HomeworkPage";
+import CalendarPage from "./pages/CalendarPage";
+import TutorProfilePage from "./pages/TutorProfilePage";
 import ChatWidget from "./components/ChatWidget";
 
 export default function App() {
@@ -75,6 +77,23 @@ export default function App() {
             element={
               <ProtectedRoute role={["student", "teacher", "parent"]}>
                 <HomeworkPage />
+              </ProtectedRoute>
+            }
+          />
+          {/* Aurpita, sprint 2: class schedule (F18) and teacher reviews (F10) */}
+          <Route
+            path="/schedule"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <CalendarPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teachers/:teacherId"
+            element={
+              <ProtectedRoute>
+                <TutorProfilePage />
               </ProtectedRoute>
             }
           />

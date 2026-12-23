@@ -44,6 +44,23 @@ export async function apiRequest(path, method = "GET", body = null) {
   return data;
 }
 
+// Saves a protected file (it needs the login token) to the user's Downloads folder,
+// e.g. the class calendar file (F18). The browser names it `fileName`.
+export async function downloadFile(path, fileName) {
+  const response = await fetch(API_URL + path, {
+    headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+  });
+  if (!response.ok) {
+    throw new Error("Could not download the file.");
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 // Files are protected (they need the login token), so a plain link will not work.
 // We download the file with the token and show it in a new tab.
 export async function openFile(path) {
