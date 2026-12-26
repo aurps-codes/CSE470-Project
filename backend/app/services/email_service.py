@@ -40,6 +40,20 @@ def send_support_update_email(to_email, full_name, ticket_subject, status_label,
     _send(message)
 
 
+def send_reminder_email(to_email, full_name, title, text, link):
+    # Demo accounts (@example.com) have no mailbox, so they are only printed
+    if config.SMTP_USER == "" or config.SMTP_PASSWORD == "" or to_email.endswith("@example.com"):
+        print(f"[DEV] Reminder for {to_email}: {title} - {text}")
+        return
+
+    message = EmailMessage()
+    message["Subject"] = f"TutorNest: {title}"
+    message["From"] = config.SMTP_USER
+    message["To"] = to_email
+    message.set_content(f"Hi {full_name},\n\n{text}\n\nOpen it in TutorNest: {config.FRONTEND_URL}{link}\n")
+    _send(message)
+
+
 def _send(message):
     try:
         with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT) as server:

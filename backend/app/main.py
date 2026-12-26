@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -14,17 +16,27 @@ from app.routes import (
     course_verification_routes,
     dashboard_routes,
     homework_routes,
+    notification_routes,
     post_routes,
     review_routes,
     referral_routes,
     room_routes,
     support_routes,
 )
+from app.services import reminder_job
 
 create_indexes()
 seed_default_faqs()
 
-app = FastAPI(title="TutorNest API")
+
+@asynccontextmanager
+async def lifespan(app):
+    stop_reminders = reminder_job.start()   # F19 reminders, only while the server runs
+    yield
+    stop_reminders.set()
+
+
+app = FastAPI(title="TutorNest API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -70,3 +82,6 @@ app.include_router(referral_routes.router)
 # video rooms (R9 / F9) and attendance check-in/out (R20 / F20) - Asir, sprint 2
 app.include_router(room_routes.router)
 app.include_router(attendance_routes.router)
+
+# notification center and reminders (R19 / F19) - Asir, sprint 3
+app.include_router(notification_routes.router)

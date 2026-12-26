@@ -19,6 +19,7 @@ import AdminSupportPage from "./pages/AdminSupportPage";
 import ReferralPage from "./pages/ReferralPage";
 import AttendancePage from "./pages/AttendancePage";
 import VideoRoomPage from "./pages/VideoRoomPage";
+import NotificationCenterPage from "./pages/NotificationCenterPage";
 import ChatWidget from "./components/ChatWidget";
 
 export default function App() {
@@ -123,6 +124,14 @@ export default function App() {
             element={
               <ProtectedRoute role={["student", "teacher", "parent"]}>
                 <CalendarPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute role={["student", "teacher", "parent"]}>
+                <NotificationCenterPage />
               </ProtectedRoute>
             }
           />

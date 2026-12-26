@@ -31,7 +31,14 @@ class_rooms_collection = db["class_rooms"]      # F9: the video room of a class
 attendance_collection = db["attendance"]       # F20: check-in / check-out of a class
 
 
+notifications_collection = db["notifications"]   # F19: reminders
+
+
 def create_indexes():
+    # One reminder per user for the same thing (F19)
+    notifications_collection.create_index([("user_id", 1), ("dedupe_key", 1)], unique=True)
+    notifications_collection.create_index("email_pending")
+
     # Video rooms (F9) and attendance (F20): one of each per class
     class_rooms_collection.create_index("class_id", unique=True)
     attendance_collection.create_index("class_id", unique=True)

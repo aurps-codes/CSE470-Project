@@ -131,6 +131,12 @@ def find_upcoming_for_user(user_id, now):
     return list(class_sessions_collection.find(query).sort("start_at", 1))
 
 
+def find_starting_between(range_start, range_end):
+    """Everyone's scheduled classes that start in this time range (for reminders, F19)."""
+    query = {"status": "scheduled", "start_at": {"$gt": range_start, "$lte": range_end}}
+    return list(class_sessions_collection.find(query))
+
+
 def find_by_id(class_id):
     # class_id is an ObjectId
     return class_sessions_collection.find_one({"_id": class_id})

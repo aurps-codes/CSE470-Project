@@ -2,7 +2,7 @@ from app.exceptions import AppError
 from app.models import course_verification as cv_model
 from app.models import user as user_model
 from app.models.course_verification import CourseVerification
-from app.services import file_service
+from app.services import file_service, notification_service
 
 
 def _get_request_or_404(request_id):
@@ -57,6 +57,7 @@ def approve_request(request_id, admin):
 
     # The course is now saved for the teacher
     user_model.add_verified_subject(request["teacher_id"], request["subject"])
+    notification_service.notify_course_review(request, approved=True)
 
 
 def reject_request(request_id, reason, admin):
@@ -64,6 +65,7 @@ def reject_request(request_id, reason, admin):
 
     if not cv_model.mark_reviewed(request["_id"], "rejected", reason.strip(), admin["_id"]):
         raise AppError("This request has already been reviewed.", 409)
+    notification_service.notify_course_review(request, approved=False, reason=reason.strip())
 
 
 # ---------- Files ----------

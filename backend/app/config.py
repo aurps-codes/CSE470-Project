@@ -52,3 +52,6 @@ CLASS_JOIN_EARLY_MINUTES = 10    # room and check-in open this long before a cla
 CLASS_JOIN_LATE_MINUTES = 15     # room stays open this long after a class
 CHECKOUT_EARLY_MINUTES = 10      # check-out opens this long before the end
 CHECKOUT_LATE_HOURS = 2          # and closes this long after it
+
+# Reminders (R19)
+REMINDER_CHECK_SECONDS = 60     # how often the reminder job runs

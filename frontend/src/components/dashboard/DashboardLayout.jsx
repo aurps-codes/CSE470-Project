@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import * as notificationService from "../../services/notificationService";
 import * as supportService from "../../services/supportService";
 import "../../styles/dashboard.css";
 import { firstName, greeting, initials, todayText } from "../../utils/format";
@@ -11,6 +12,7 @@ import Icon from "./Icon";
 const NAV = {
   student: [
     { to: "/dashboard", label: "Dashboard", icon: "home" },
+    { to: "/notifications", label: "Notifications", icon: "bell", notices: true },
     { to: "/posts", label: "Find tutors", icon: "search" },
     { to: "/posts/new", label: "New request", icon: "plus" },
     { to: "/my-posts", label: "My requests", icon: "list" },
@@ -23,6 +25,7 @@ const NAV = {
   ],
   teacher: [
     { to: "/dashboard", label: "Dashboard", icon: "home" },
+    { to: "/notifications", label: "Notifications", icon: "bell", notices: true },
     { to: "/posts", label: "Find students", icon: "search" },
     { to: "/posts/new", label: "New offer", icon: "plus" },
     { to: "/my-posts", label: "My offers", icon: "list" },
@@ -37,6 +40,7 @@ const NAV = {
   ],
   parent: [
     { to: "/dashboard", label: "Dashboard", icon: "home" },
+    { to: "/notifications", label: "Notifications", icon: "bell", notices: true },
     { to: "/posts", label: "Browse tutors", icon: "search" },
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Progress reports", icon: "file", soon: true },
@@ -58,6 +62,20 @@ export default function DashboardLayout({ title, subtitle, actions, children, re
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [unreadTickets, setUnreadTickets] = useState(0);
+  const [unreadNotices, setUnreadNotices] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+    notificationService
+      .getUnreadCount()
+      .then((data) => {
+        if (!ignore) setUnreadNotices(data.count);
+      })
+      .catch(() => {});
+    return () => {
+      ignore = true;
+    };
+  }, [refreshKey]);
 
   useEffect(() => {
     let ignore = false;
@@ -105,6 +123,11 @@ export default function DashboardLayout({ title, subtitle, actions, children, re
               >
                 <Icon name={item.icon} />
                 {item.label}
+                {item.notices && unreadNotices > 0 && (
+                  <span className="tn-nav-count" title={`${unreadNotices} unread notification(s)`}>
+                    {unreadNotices}
+                  </span>
+                )}
                 {item.support && unreadTickets > 0 && (
                   <span className="tn-nav-count" title={`${unreadTickets} ticket(s) with new activity`}>
                     {unreadTickets}
