@@ -6,7 +6,8 @@ const LABELS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 
 // A student writes, edits or deletes their review of one teacher (F10).
 // myReview is the student's saved review, or null. onChange reloads the page data.
-export default function ReviewForm({ teacherId, myReview, onChange }) {
+// easyToGuess is true when the teacher has so few students that they may guess who wrote it.
+export default function ReviewForm({ teacherId, myReview, easyToGuess, onChange }) {
   const [editing, setEditing] = useState(myReview === null);
   const [rating, setRating] = useState(myReview ? myReview.rating : 0);
   const [comment, setComment] = useState(myReview && myReview.comment ? myReview.comment : "");
@@ -46,6 +47,17 @@ export default function ReviewForm({ teacherId, myReview, onChange }) {
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  // The admin removed the review, so it cannot be edited or deleted
+  if (myReview && myReview.is_hidden) {
+    return (
+      <div className="tn-alert is-error">
+        <strong>The admin has removed your review.</strong> Reason: {myReview.hidden_reason}
+        <br />
+        If you think this is a mistake, please write to Help &amp; support.
+      </div>
+    );
   }
 
   // Saved review, not being edited
@@ -90,6 +102,15 @@ export default function ReviewForm({ teacherId, myReview, onChange }) {
         value={comment}
         onChange={(event) => setComment(event.target.value)}
       />
+      <p className="tn-row-sub" style={{ margin: "0 0 10px" }}>
+        Your review is anonymous: the teacher, other students and parents see &quot;Anonymous student&quot; and the month.
+        Only the admin can see your name, to stop fake reviews. Do not write your name or phone number.
+      </p>
+      {easyToGuess && (
+        <p className="tn-row-sub" style={{ margin: "0 0 10px", color: "var(--tn-warn)" }}>
+          This teacher has only a few students, so they may guess who wrote it. Leave out details that only you would know.
+        </p>
+      )}
       <div style={{ display: "flex", gap: 10 }}>
         <button type="submit" className="tn-button is-primary" disabled={busy}>
           {busy ? "Saving..." : myReview ? "Save changes" : "Post review"}
@@ -102,4 +123,4 @@ export default function ReviewForm({ teacherId, myReview, onChange }) {
       </div>
     </form>
   );
-}
+}

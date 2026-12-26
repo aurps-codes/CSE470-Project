@@ -6,6 +6,12 @@ many weeks it repeats. The service works out every weekly class, then checks eac
   - double booking: the teacher OR the student already has a class at that time -> refused
 Only when nothing clashes are the classes saved.
 
+The new classes are "pending" until the student accepts them (answer_schedule), because a
+teacher should not be able to fill a student's calendar without asking. Pending classes:
+  - cannot be joined, checked in to, reviewed or exported
+  - block the time for the teacher (the same hour cannot be offered to two students),
+    but not for the student. Otherwise a teacher could block a student by sending requests
+
 Times are typed and shown in Bangladesh time and saved in UTC.
 """
 
@@ -19,7 +25,7 @@ from app.models import class_session as class_model
 from app.models import parent_link as parent_link_model
 from app.models import user as user_model
 from app.models.class_session import LOCAL_TIMEZONE, ClassSession
-from app.services import holiday_service
+from app.services import email_service, holiday_service
 
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MAX_CALENDAR_DAYS = 100   # the calendar page asks for about one month at a time
@@ -59,6 +65,8 @@ def _verified_subject(teacher, subject):
 def _conflict_text(busy_class, teacher, student):
     """Explain a clash without showing other people's private details."""
     time_text = f"{_local_text(busy_class['start_at'])}-{_local_text(busy_class['end_at'])}"
+    if busy_class["status"] == "pending":
+        return f"You already offered {busy_class['student_name']} a {busy_class['subject']} class at {time_text}"
     if busy_class["teacher_id"] == teacher["_id"]:
         return f"You already teach {busy_class['student_name']} ({busy_class['subject']}) at {time_text}"
     # The student is busy with another teacher: the other teacher's name is not shown
@@ -104,6 +112,7 @@ def plan_schedule(data, teacher):
     busy = class_model.find_scheduled_between(
         [teacher["_id"], student["_id"]], planned[0]["start_at"], planned[-1]["end_at"]
     )
+    busy += class_model.find_pending_of_teacher(teacher["_id"], planned[0]["start_at"], planned[-1]["end_at"])
 
     for item in planned:
         item["holiday_name"] = holidays.get(item["local_date"].isoformat())
@@ -115,6 +124,15 @@ def plan_schedule(data, teacher):
                 item["status"] = "conflict"
                 item["conflict"] = _conflict_text(busy_class, teacher, student)
                 break
+
+    # The student needs time to accept. Weeks left out because of a holiday do not matter
+    kept = [item for item in planned if item["status"] != "holiday"]
+    if kept and kept[0]["start_at"] <= _answer_deadline(datetime.now(timezone.utc)):
+        raise AppError(
+            f"The first class must start more than {config.CLASS_JOIN_EARLY_MINUTES} minutes from now. "
+            "Check the date and AM/PM.",
+            400,
+        )
 
     return student, subject, planned, holiday_source
 
@@ -137,7 +155,8 @@ def preview_schedule(data, teacher):
     }
 
 
-def create_schedule(data, teacher):
+def create_schedule(data, teacher, background_tasks):
+    """Save the classes as "pending" and ask the student."""
     student, subject, planned, _ = plan_schedule(data, teacher)
 
     conflicts = [item for item in planned if item["status"] == "conflict"]
@@ -154,14 +173,32 @@ def create_schedule(data, teacher):
     if not to_save:
         raise AppError("Every chosen week falls on a public holiday. Choose other dates.", 400)
 
+    now = datetime.now(timezone.utc)
+    if class_model.count_waiting_schedules(teacher["_id"], student["_id"], now) >= config.MAX_WAITING_SCHEDULES:
+        raise AppError(
+            f"{student['full_name']} still has {config.MAX_WAITING_SCHEDULES} unanswered requests from you.", 409
+        )
+
     series_id = ObjectId()
     note = data.note if data.note else None   # empty text becomes "no note"
     sessions = [
         ClassSession(series_id, teacher, student, subject, note, item["start_at"], data.duration_minutes, number, len(to_save))
         for number, item in enumerate(to_save, start=1)
     ]
-    if not class_model.insert_many(sessions):
-        raise AppError("Someone booked one of these times a moment ago. Please check again.", 409)
+    for session in sessions:
+        session.status = "pending"
+    class_model.insert_many(sessions)
+
+    first = sessions[0]
+    background_tasks.add_task(
+        email_service.send_class_change_email,
+        student["email"],
+        student["full_name"],
+        f"New class request: {subject}",
+        f"{teacher['full_name']} would like to teach you {subject}.\n"
+        f"{len(sessions)} class(es), the first on {first.start_at.astimezone(LOCAL_TIMEZONE):%a %d %b %Y, %H:%M}.\n\n"
+        "Please accept or decline it on TutorNest.",
+    )
 
     skipped = [
         f"{item['local_date'].isoformat()} ({item['holiday_name']})" for item in planned if item["status"] == "holiday"
@@ -170,17 +207,122 @@ def create_schedule(data, teacher):
 
 
 def delete_schedule(series_id, teacher):
-    """A teacher removes a schedule they made by mistake. This is only allowed before its
-    first class starts; after that, classes are cancelled one by one (F16, sprint 3)."""
+    """A teacher removes a schedule they made by mistake. This is only allowed while the first
+    class is still outside the notice period. After that, classes are cancelled one by one
+    (F16). Otherwise a teacher could remove the schedule one hour before a class and avoid
+    the late cancellation."""
     classes = class_model.find_series(series_id)
     if not classes or classes[0]["teacher_id"] != teacher["_id"]:
         raise AppError("Schedule not found.", 404)
 
+    # The student has not accepted anything yet, so the teacher can simply take the request back
+    if all(item["status"] in ("pending", "declined") for item in classes):
+        return class_model.delete_unanswered(classes[0]["series_id"])
+
     now = datetime.now(timezone.utc)
     if any(item["start_at"] <= now for item in classes):
-        raise AppError("Classes of this schedule have already started, so it cannot be removed.", 400)
+        raise AppError("Classes of this schedule have already started. Cancel the other classes one by one.", 400)
+    if any(item["start_at"] <= now + timedelta(hours=config.CANCEL_NOTICE_HOURS) for item in classes):
+        raise AppError(
+            f"A class of this schedule starts in less than {config.CANCEL_NOTICE_HOURS} hours. "
+            "Cancel the classes one by one.",
+            400,
+        )
 
     return class_model.delete_series(classes[0]["series_id"])
+
+
+# ---------- The student answers a new schedule ----------
+
+def _answer_deadline(now):
+    # A class can be accepted until its video room opens, 10 minutes before it starts
+    return now + timedelta(minutes=config.CLASS_JOIN_EARLY_MINUTES)
+
+
+def list_schedule_requests(user):
+    """One item per schedule that is not accepted (for the calendar page).
+    A student sees the requests to answer. A teacher sees waiting and declined ones."""
+    now = datetime.now(timezone.utc)
+    classes = class_model.find_unanswered(user["_id"], _answer_deadline(now))
+
+    by_series = {}
+    for item in classes:
+        if user["role"] == "student" and item["status"] == "declined":
+            continue   # already answered
+        by_series.setdefault(item["series_id"], []).append(item)
+
+    result = []
+    notice_end = now + timedelta(hours=config.CANCEL_NOTICE_HOURS)
+    for series_id, items in by_series.items():
+        first = items[0]
+        first_day = first["start_at"].astimezone(LOCAL_TIMEZONE).date()
+        result.append(
+            {
+                "series_id": str(series_id),
+                "teacher_id": str(first["teacher_id"]),
+                "teacher_name": first["teacher_name"],
+                "student_name": first["student_name"],
+                "subject": first["subject"],
+                "note": first["note"],
+                "status": first["status"],                    # "pending" or "declined"
+                "decline_reason": first.get("decline_reason"),
+                "class_count": len(items),
+                "weekday": WEEKDAYS[first_day.weekday()],
+                "first_date": first_day,
+                "local_start": _local_text(first["start_at"]),
+                "local_end": _local_text(first["end_at"]),
+                "starts_soon": first["start_at"] <= notice_end,   # too late for a free cancellation
+            }
+        )
+    return result
+
+
+def answer_schedule(series_id, accept, reason, student, background_tasks):
+    """The student accepts or declines all classes of a schedule together.
+    If some weeks have already passed, the answer is only about the coming ones."""
+    classes = class_model.find_series(series_id)
+    if not classes or classes[0]["student_id"] != student["_id"]:
+        raise AppError("Request not found.", 404)
+
+    pending = [item for item in classes if item["status"] == "pending"]
+    if not pending:
+        raise AppError("You have already answered this request.", 409)
+    now = datetime.now(timezone.utc)
+    coming = [item for item in pending if item["start_at"] > _answer_deadline(now)]
+    if not coming:
+        raise AppError("These classes have already started, so the request is too old.", 400)
+
+    teacher_name = coming[0]["teacher_name"]
+    if accept:
+        # Checked again: both may have got other classes since the teacher asked
+        busy = class_model.find_scheduled_between(
+            [coming[0]["teacher_id"], student["_id"]], coming[0]["start_at"], coming[-1]["end_at"]
+        )
+        for item in coming:
+            for busy_class in busy:
+                if not _overlaps(item["start_at"], item["end_at"], busy_class["start_at"], busy_class["end_at"]):
+                    continue
+                day = item["start_at"].astimezone(LOCAL_TIMEZONE).strftime("%d %b %Y")
+                if student["_id"] == busy_class["student_id"]:
+                    raise AppError(f"You already have a {busy_class['subject']} class at this time on {day}.", 409)
+                raise AppError(f"{teacher_name} is no longer free on {day}. Please ask for another time.", 409)
+
+    class_ids = [item["_id"] for item in coming]
+    done = class_model.accept_classes(class_ids, now) if accept else class_model.decline_classes(class_ids, reason)
+    if not done:
+        raise AppError("This request was changed a moment ago. Please reload the page.", 409)
+
+    answer = "accepted" if accept else "declined"
+    teacher = user_model.find_by_id(coming[0]["teacher_id"])
+    if teacher is not None:
+        text = f"{student['full_name']} {answer} your {coming[0]['subject']} classes ({len(coming)})."
+        if reason and not accept:
+            text += f"\nReason: {reason}"
+        background_tasks.add_task(
+            email_service.send_class_change_email,
+            teacher["email"], teacher["full_name"], f"Class request {answer}: {coming[0]['subject']}", text,
+        )
+    return len(coming)
 
 
 def _linked_student_ids(parent):
@@ -265,6 +407,7 @@ def export_ics(user):
             "BEGIN:VEVENT",
             f"UID:{item['_id']}@tutornest",
             f"DTSTAMP:{now}",
+            f"SEQUENCE:{item.get('reschedule_count', 0)}",   # a higher number replaces the old time
             f"DTSTART:{_ics_time(item['start_at'])}",
             f"DTEND:{_ics_time(item['end_at'])}",
             "SUMMARY:" + _ics_text(title),
@@ -272,4 +415,4 @@ def export_ics(user):
             "END:VEVENT",
         ]
     lines.append("END:VCALENDAR")
-    return "\r\n".join(lines) + "\r\n"   # the iCalendar format uses Windows line endings
+    return "\r\n".join(lines) + "\r\n"   # the iCalendar format uses Windows line endings

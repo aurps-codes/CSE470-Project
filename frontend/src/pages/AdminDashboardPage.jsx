@@ -21,7 +21,6 @@ const OFFER_COLOR = "#f47230";
 const SIGNUP_COLOR = "#4f46e5";
 
 const COMING_SOON = [
-  { title: "Feedback quality", feature: "F14", icon: "star", text: "Average ratings and flagged reviews." },
   { title: "Payments", feature: "F11", icon: "wallet", text: "Transactions and platform commission." },
   { title: "Notifications", feature: "F19", icon: "bell", text: "Reminders for sessions and approvals." },
 ];

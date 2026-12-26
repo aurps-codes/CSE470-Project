@@ -19,6 +19,9 @@ import AdminSupportPage from "./pages/AdminSupportPage";
 import ReferralPage from "./pages/ReferralPage";
 import AttendancePage from "./pages/AttendancePage";
 import VideoRoomPage from "./pages/VideoRoomPage";
+import MyTeachersPage from "./pages/MyTeachersPage";
+import SessionPage from "./pages/SessionPage";
+import AdminFeedbackPage from "./pages/AdminFeedbackPage";
 import ChatWidget from "./components/ChatWidget";
 
 export default function App() {
@@ -150,9 +153,33 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/my-teachers"
+            element={
+              <ProtectedRoute role="student">
+                <MyTeachersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/classes/:classId/change"
+            element={
+              <ProtectedRoute role={["student", "teacher"]}>
+                <SessionPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/feedback"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminFeedbackPage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
         <ChatWidget />
       </BrowserRouter>
     </AuthProvider>
   );
-}
+}

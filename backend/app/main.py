@@ -6,6 +6,7 @@ from app import config
 from app.exceptions import AppError
 from app.models.database import create_indexes
 from app.models.faq import seed_default_faqs
+from app.models.review import upgrade_old_reviews
 from app.routes import (
     attendance_routes,
     auth_routes,
@@ -13,16 +14,19 @@ from app.routes import (
     chatbot_routes,
     course_verification_routes,
     dashboard_routes,
+    feedback_routes,
     homework_routes,
     post_routes,
     review_routes,
     referral_routes,
     room_routes,
+    session_routes,
     support_routes,
 )
 
 create_indexes()
 seed_default_faqs()
+upgrade_old_reviews()   # reviews from sprint 2 get the new fields once
 
 app = FastAPI(title="TutorNest API")
 
@@ -70,3 +74,9 @@ app.include_router(referral_routes.router)
 # video rooms (R9 / F9) and attendance check-in/out (R20 / F20) - Asir, sprint 2
 app.include_router(room_routes.router)
 app.include_router(attendance_routes.router)
+
+#aurpita - sprint 3
+# cancel or reschedule a class, notice rules and reliability score - R16 / F16
+app.include_router(session_routes.router)
+# the admin monitors feedback quality - R14 / F14
+app.include_router(feedback_routes.router)

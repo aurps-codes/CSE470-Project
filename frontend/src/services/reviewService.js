@@ -1,6 +1,6 @@
 import { apiRequest } from "./api";
 
-// Teacher reviews (F10)
+// Teacher reviews (F10). Reviews of other students are anonymous: they have no name or exact date.
 
 // A teacher's profile: average rating, star counts, all reviews, and whether I can review
 export function getTeacherReviews(teacherId) {
@@ -22,4 +22,9 @@ export function updateReview(reviewId, rating, comment) {
 
 export function deleteReview(reviewId) {
   return apiRequest("/reviews/" + reviewId, "DELETE");
+}
+
+// Tell the admin that a review looks fake or harmful
+export function reportReview(reviewId, reason, details) {
+  return apiRequest("/reviews/" + reviewId + "/reports", "POST", { reason, details });
 }

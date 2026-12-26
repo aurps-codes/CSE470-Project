@@ -54,7 +54,11 @@ export default function VideoRoomPage() {
 
   const lesson = item.lesson;
   const subtitle = `${classDay(lesson.start_at)} · ${lesson.local_start} - ${lesson.local_end} · ${lesson.teacher_name} with ${lesson.student_name}`;
-  const badge = ATTENDANCE_BADGES[item.status];
+  const isCancelled = lesson.status === "cancelled"; // F16
+  const isAccepted = lesson.status === "scheduled" || isCancelled; // the student has to accept new classes (F18)
+  let badge = ATTENDANCE_BADGES[item.status];
+  if (isCancelled) badge = { text: "Cancelled", className: "is-rejected" };
+  if (!isAccepted) badge = { text: "Not accepted", className: "is-pending" };
 
   return (
     <DashboardLayout
@@ -74,7 +78,11 @@ export default function VideoRoomPage() {
           title="Video room"
           subtitle="Screen sharing and chat are in the toolbar at the bottom of the call"
         >
-          {user.role === "parent" ? (
+          {isCancelled ? (
+            <EmptyState icon="x" title="This class is cancelled" text={`Reason: ${lesson.cancel_reason}`} />
+          ) : !isAccepted ? (
+            <EmptyState icon="clock" title="The student has not accepted this class" text="New classes wait on the calendar page." />
+          ) : user.role === "parent" ? (
             <EmptyState icon="video" title="Only the teacher and student can join" text="You can follow the attendance here." />
           ) : room ? (
             <>
@@ -157,6 +165,11 @@ export default function VideoRoomPage() {
           <p className="tn-row-sub">
             Check-out opens at {clockTime(item.check_out_opens_at)}, near the end of the class.
           </p>
+          {user.role === "student" && item.student_check_in && (
+            <Link className="tn-link" to={"/teachers/" + lesson.teacher_id}>
+              Rate {lesson.teacher_name}
+            </Link>
+          )}
         </Panel>
       </div>
     </DashboardLayout>

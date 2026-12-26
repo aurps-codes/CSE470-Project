@@ -17,6 +17,12 @@ export function createSchedule(data) {
   return apiRequest("/calendar/schedules", "POST", data);
 }
 
+// Student: accept or decline all classes of a new schedule
+export function answerSchedule(seriesId, accept, reason) {
+  return apiRequest("/calendar/schedules/" + seriesId + "/answer", "POST", { accept, reason });
+}
+
+// Teacher: remove a schedule, or take back one the student has not accepted
 export function deleteSchedule(seriesId) {
   return apiRequest("/calendar/schedules/" + seriesId, "DELETE");
 }
@@ -45,4 +51,4 @@ export function googleCalendarLink(classItem, otherPersonName) {
     details: "TutorNest class " + classItem.class_number + " of " + classItem.series_size + (classItem.note ? ". " + classItem.note : ""),
   });
   return "https://calendar.google.com/calendar/render?" + params.toString();
-}
+}

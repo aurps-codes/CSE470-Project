@@ -2,13 +2,15 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import { EmptyState, ErrorBox, Panel } from "../components/dashboard/Widgets";
+import ReliabilityBadge from "../components/ReliabilityBadge";
 import ReviewForm from "../components/ReviewForm";
+import ReviewItem from "../components/ReviewItem";
 import StarRating from "../components/StarRating";
 import { useAuth } from "../context/AuthContext";
 import * as reviewService from "../services/reviewService";
-import { formatDate } from "../utils/format";
 
 // A teacher's profile with their average rating and all reviews (R10 / F10).
+// The backend never sends who wrote a review, so this page cannot show it by mistake.
 // /teachers/me shows a teacher their own reviews.
 export default function TutorProfilePage() {
   const { teacherId } = useParams();
@@ -57,12 +59,12 @@ export default function TutorProfilePage() {
   }
 
   const isOwnProfile = user.id === data.teacher_id;
-  const otherReviews = data.reviews.filter((review) => !review.is_mine);
+  const otherReviews = data.reviews; // the student's own review is in data.my_review
 
   return (
     <DashboardLayout
       title={isOwnProfile ? "My reviews" : data.teacher_name}
-      subtitle={isOwnProfile ? "What your students say about your classes" : "Teacher profile and student reviews"}
+      subtitle={isOwnProfile ? "What your students say about your classes. Reviews are anonymous." : "Teacher profile and student reviews"}
     >
       <div className="tn-grid">
         <div className="tn-span-4 tn-stack">
@@ -75,9 +77,10 @@ export default function TutorProfilePage() {
               {data.my_review || data.can_review ? (
                 // The key makes the form start fresh after the review is saved or deleted
                 <ReviewForm
-                  key={data.my_review ? data.my_review.id + data.my_review.rating : "new"}
+                  key={data.my_review ? data.my_review.id + data.my_review.updated_at : "new"}
                   teacherId={data.teacher_id}
                   myReview={data.my_review}
+                  easyToGuess={data.easy_to_guess}
                   onChange={reload}
                 />
               ) : (
@@ -93,12 +96,12 @@ export default function TutorProfilePage() {
               <EmptyState
                 icon="star"
                 title={data.my_review ? "No other reviews yet" : "No reviews yet"}
-                text={isOwnProfile ? "Reviews from your students will appear here." : "Students can rate this teacher after their first class."}
+                text={isOwnProfile ? "Reviews from your students will appear here." : "Students can rate this teacher after they have checked in to a class."}
               />
             ) : (
               <div className="tn-list">
                 {otherReviews.map((review) => (
-                  <ReviewItem key={review.id} review={review} />
+                  <ReviewItem key={review.id} review={review} onChange={reload} />
                 ))}
               </div>
             )}
@@ -139,6 +142,9 @@ function RatingSummary({ data }) {
         </div>
       ))}
 
+      <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}>Keeps to the schedule</h3>
+      <ReliabilityBadge reliability={data.reliability} />
+
       <h3 style={{ fontSize: 14, margin: "18px 0 8px" }}>Verified subjects</h3>
       {data.verified_subjects.length === 0 ? (
         <p className="tn-row-sub" style={{ margin: 0 }}>
@@ -154,23 +160,5 @@ function RatingSummary({ data }) {
         </div>
       )}
     </Panel>
-  );
-}
-
-function ReviewItem({ review }) {
-  return (
-    <div className="tn-row" style={{ alignItems: "flex-start" }}>
-      <div className="tn-row-main">
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-          <strong>{review.student_name}</strong>
-          <span className="tn-row-sub" style={{ marginTop: 0 }}>
-            {formatDate(review.created_at)}
-            {review.updated_at && " (edited)"}
-          </span>
-        </div>
-        <StarRating value={review.rating} />
-        {review.comment && <p style={{ margin: "6px 0 0", whiteSpace: "pre-wrap" }}>{review.comment}</p>}
-      </div>
-    </div>
   );
 }

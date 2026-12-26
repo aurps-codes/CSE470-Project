@@ -1,13 +1,14 @@
 from datetime import date
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from fastapi.responses import Response
 
 from app.controllers import calendar_controller
-from app.controllers.dependencies import get_current_user, require_teacher
+from app.controllers.dependencies import get_current_user, require_student, require_teacher
 from app.schemas.auth_schema import MessageResponse
 from app.schemas.calendar_schema import (
+    AnswerScheduleRequest,
     CalendarResponse,
     CreateScheduleResponse,
     HolidayListResponse,
@@ -34,8 +35,19 @@ def check_schedule(data: ScheduleRequest, teacher=Depends(require_teacher)):
 
 
 @router.post("/schedules", response_model=CreateScheduleResponse, status_code=201)
-def create_schedule(data: ScheduleRequest, teacher=Depends(require_teacher)):
-    return calendar_controller.create_schedule(data, teacher)
+def create_schedule(data: ScheduleRequest, background_tasks: BackgroundTasks, teacher=Depends(require_teacher)):
+    # The classes are "pending" until the student accepts them
+    return calendar_controller.create_schedule(data, teacher, background_tasks)
+
+
+@router.post("/schedules/{series_id}/answer", response_model=MessageResponse)
+def answer_schedule(
+    series_id: str,
+    data: AnswerScheduleRequest,
+    background_tasks: BackgroundTasks,
+    student=Depends(require_student),
+):
+    return calendar_controller.answer_schedule(series_id, data, student, background_tasks)
 
 
 @router.delete("/schedules/{series_id}", response_model=MessageResponse)
@@ -56,4 +68,4 @@ def export_ics(current_user=Depends(get_current_user)):
         content=content,
         media_type="text/calendar",
         headers={"Content-Disposition": 'attachment; filename="tutornest-classes.ics"'},
-    )
+    )

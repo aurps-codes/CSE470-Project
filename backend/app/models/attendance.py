@@ -64,3 +64,30 @@ def mark_completed_if_full(class_id, moment):
     query = {"class_id": class_id, "completed_at": None}
     query.update({field: {"$ne": None} for field in TIME_FIELDS})
     attendance_collection.update_one(query, {"$set": {"completed_at": moment}})
+
+
+# Aurpita, sprint 3: used by the review rules (F10) and the reliability score (F16)
+
+def has_checked_in(teacher_id, student_id):
+    """True when the student has checked in to at least one class with this teacher."""
+    query = {"teacher_id": teacher_id, "student_id": student_id, "student_check_in": {"$ne": None}}
+    return attendance_collection.find_one(query) is not None
+
+
+def has_completed_class(teacher_id, student_id):
+    """True when both of them checked in and out of at least one class."""
+    query = {"teacher_id": teacher_id, "student_id": student_id, "completed_at": {"$ne": None}}
+    return attendance_collection.find_one(query) is not None
+
+
+def find_missed_by(user_id, role, since):
+    """Classes where the other person checked in, but this user did not. role = the user's role.
+    An attendance document is made at the first check-in, so created_at is the class day."""
+    other_role = "student" if role == "teacher" else "teacher"
+    query = {
+        f"{role}_id": user_id,
+        f"{role}_check_in": None,
+        f"{other_role}_check_in": {"$ne": None},
+        "created_at": {"$gte": since},
+    }
+    return list(attendance_collection.find(query))

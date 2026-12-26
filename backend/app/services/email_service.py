@@ -40,6 +40,20 @@ def send_support_update_email(to_email, full_name, ticket_subject, status_label,
     _send(message)
 
 
+def send_class_change_email(to_email, full_name, subject, text):
+    """A class was cancelled, or someone asks for / answers a new time (F16)."""
+    if config.SMTP_USER == "" or config.SMTP_PASSWORD == "":
+        print(f"[DEV] Email to {to_email}: {subject}\n{text}")
+        return
+
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = config.SMTP_USER
+    message["To"] = to_email
+    message.set_content(f"Hi {full_name},\n\n{text}\n\nYour classes: {config.FRONTEND_URL}/schedule\n")
+    _send(message)
+
+
 def _send(message):
     try:
         with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT) as server:
@@ -47,4 +61,4 @@ def _send(message):
             server.send_message(message)
     except Exception as error:
         # This runs in the background, so the user can't see this error
-        print("Could not send email:", error)
+        print("Could not send email:", error)

@@ -16,6 +16,7 @@ const NAV = {
     { to: "/my-posts", label: "My requests", icon: "list" },
     { to: "/schedule", label: "My classes", icon: "calendar" },
     { to: "/attendance", label: "Attendance", icon: "check" },
+    { to: "/my-teachers", label: "Rate teachers", icon: "star" },
     { to: "/homework", label: "Homework", icon: "clipboard" },
     { label: "Payments", icon: "wallet", soon: true },
     { to: "/referrals", label: "Refer & earn", icon: "link" },
@@ -49,7 +50,7 @@ const NAV = {
     { to: "/admin/course-verifications", label: "Verifications", icon: "shield" },
     { to: "/posts", label: "All posts", icon: "list" },
     { to: "/admin/support", label: "Support tickets", icon: "message", support: true },
-    { label: "Feedback", icon: "star", soon: true },
+    { to: "/admin/feedback", label: "Feedback", icon: "star" },
   ],
 };
 // Page frame for every dashboard: sidebar on the left, greeting bar on top.

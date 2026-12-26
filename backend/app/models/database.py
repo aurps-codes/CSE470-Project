@@ -21,6 +21,7 @@ chat_messages_collection = db["chat_messages"]
 class_sessions_collection = db["class_sessions"]      # F18: one document per scheduled class
 public_holidays_collection = db["public_holidays"]    # F18: NagerAPI answers, saved per country and year
 reviews_collection = db["reviews"]                    # F10: a student's rating of a teacher
+review_reports_collection = db["review_reports"]      # F10: "this review looks fake" (sprint 3)
 support_tickets_collection = db["support_tickets"]
 referrals_collection = db["referrals"]
 discount_credits_collection = db["discount_credits"]
@@ -103,6 +104,15 @@ def create_indexes():
         [("student_id", ASCENDING), ("teacher_id", ASCENDING)], unique=True
     )
     reviews_collection.create_index([("teacher_id", ASCENDING), ("created_at", -1)])
+    reviews_collection.create_index(
+        "public_id", unique=True, partialFilterExpression={"public_id": {"$type": "string"}}
+    )
+    reviews_collection.create_index("needs_check")        # the admin's list (F14)
+    # Review reports (F10): one report per user per review
+    review_reports_collection.create_index(
+        [("review_id", ASCENDING), ("reporter_id", ASCENDING)], unique=True
+    )
+    review_reports_collection.create_index("reporter_id")
     # Support tickets (F7)
     support_tickets_collection.create_index([("user_id", ASCENDING), ("updated_at", -1)])
     support_tickets_collection.create_index([("status", ASCENDING), ("updated_at", -1)])

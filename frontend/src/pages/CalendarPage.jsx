@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import ClassChangesPanel from "../components/ClassChangesPanel";
 import DashboardLayout from "../components/dashboard/DashboardLayout";
 import Icon from "../components/dashboard/Icon";
 import { EmptyState, ErrorBox, Panel } from "../components/dashboard/Widgets";
-import StarRating from "../components/StarRating";
 import { useAuth } from "../context/AuthContext";
 import * as calendarService from "../services/calendarService";
 import * as courseVerificationService from "../services/courseVerificationService";
-import * as reviewService from "../services/reviewService";
 
 // Class calendar (R18 / F18) for three roles:
 //   teacher: schedules weekly classes (checked for double booking and public holidays)
-//   student: sees their classes, and rates the teachers they have had classes with (F10)
+//   student: sees their classes
 //   parent:  sees the classes of their linked children
+// Teachers and students can also cancel or reschedule a class (R16 / F16).
 // Every date and time on this page is Bangladesh time (UTC+6).
 
 const WIDE = { width: "100%", boxSizing: "border-box" };
@@ -109,7 +109,7 @@ export default function CalendarPage() {
 
   const subtitles = {
     teacher: "Plan weekly classes without double booking. Public holidays come from NagerAPI.",
-    student: "Your weekly classes, and the teachers you can rate",
+    student: "Your weekly classes",
     parent: "Classes of your linked children",
   };
 
@@ -121,25 +121,26 @@ export default function CalendarPage() {
 
   return (
     <DashboardLayout title={user.role === "teacher" ? "Schedule" : "My classes"} subtitle={subtitles[user.role]} actions={actions}>
-      {fileError && <div className="tn-alert is-error">{fileError}</div>}
-      {user.role === "teacher" && <ScheduleForm onSaved={showMonthOf} />}
+      <div className="tn-stack">
+        {fileError && <div className="tn-alert is-error">{fileError}</div>}
+        {user.role !== "parent" && <ClassChangesPanel role={user.role} reloadCount={reloadCount} onChange={reload} />}
+        {user.role === "teacher" && <ScheduleForm onSaved={showMonthOf} />}
 
-      {error && !calendar ? (
-        <ErrorBox message={error} onRetry={reload} />
-      ) : (
-        <MonthView
-          calendar={calendar}
-          grid={grid}
-          shownMonth={shownMonth}
-          today={today}
-          role={user.role}
-          onMove={moveMonth}
-          onToday={() => showMonthOf(today)}
-          onChange={reload}
-        />
-      )}
-
-      {user.role === "student" && <MyTeachers />}
+        {error && !calendar ? (
+          <ErrorBox message={error} onRetry={reload} />
+        ) : (
+          <MonthView
+            calendar={calendar}
+            grid={grid}
+            shownMonth={shownMonth}
+            today={today}
+            role={user.role}
+            onMove={moveMonth}
+            onToday={() => showMonthOf(today)}
+            onChange={reload}
+          />
+        )}
+      </div>
     </DashboardLayout>
   );
 }
@@ -256,7 +257,7 @@ function ScheduleForm({ onSaved }) {
   }
 
   return (
-    <Panel title="Schedule a class" subtitle="Same day and time every week. Check for clashes, then save.">
+    <Panel title="Schedule a class" subtitle="Same day and time every week. Check for clashes, then send it to the student to accept.">
       {message && <div className="tn-alert is-success">{message}</div>}
       {error && <div className="tn-alert is-error">{error}</div>}
 
@@ -292,7 +293,7 @@ function ScheduleForm({ onSaved }) {
               <option value="120">2 hours</option>
             </select>
           </Field>
-          <Field label="Repeat for" hint="1 = a single class">
+          <Field label="Number of weeks" hint="1 = one class only">
             <input type="number" className="tn-input" style={WIDE} min="1" max="26" value={form.weeks} onChange={setField("weeks")} required />
           </Field>
         </div>
@@ -318,10 +319,10 @@ function ScheduleForm({ onSaved }) {
             title={preview ? "" : "Check for clashes first"}
           >
             {busy && preview
-              ? "Saving..."
+              ? "Sending..."
               : preview && preview.can_save
-                ? `Save ${preview.ok_count} class${preview.ok_count === 1 ? "" : "es"}`
-                : "Save schedule"}
+                ? `Send ${preview.ok_count} class${preview.ok_count === 1 ? "" : "es"} to the student`
+                : "Send to the student"}
           </button>
         </div>
       </form>
@@ -345,7 +346,7 @@ function PreviewTable({ preview }) {
     <div style={{ marginTop: 18 }}>
       <div className="tn-chips" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
         <span className="tn-badge is-approved" style={SENTENCE}>
-          {preview.ok_count} can be saved
+          {preview.ok_count} can be sent
         </span>
         <span className="tn-badge is-pending" style={SENTENCE}>
           {preview.holiday_count} public holiday{preview.holiday_count === 1 ? "" : "s"} left out
@@ -477,6 +478,13 @@ function MonthView({ calendar, grid, shownMonth, today, role, onMove, onToday, o
   );
 }
 
+// Classes that are not going to happen, or that the student has not accepted yet
+const CLASS_BADGES = {
+  pending: { text: "Not accepted yet", className: "is-pending" },
+  declined: { text: "Declined", className: "is-rejected" },
+  cancelled: { text: "Cancelled", className: "is-rejected" },
+};
+
 function DayCell({ day, inMonth, isToday, holidays, classes, role }) {
   const isHoliday = holidays.length > 0;
   return (
@@ -506,8 +514,10 @@ function DayCell({ day, inMonth, isToday, holidays, classes, role }) {
             lineHeight: 1.3,
             padding: "2px 5px",
             borderRadius: 6,
-            background: "var(--tn-primary-soft)",
-            color: "var(--tn-primary-dark)",
+            background: item.status === "scheduled" ? "var(--tn-primary-soft)" : "var(--tn-bg)",
+            color: item.status === "scheduled" ? "var(--tn-primary-dark)" : "var(--tn-muted)",
+            border: item.status === "pending" ? "1px dashed var(--tn-faint)" : "none",
+            textDecoration: ["cancelled", "declined"].includes(item.status) ? "line-through" : "none",
             overflow: "hidden",
             whiteSpace: "nowrap",
             textOverflow: "ellipsis",
@@ -524,6 +534,10 @@ function DayCell({ day, inMonth, isToday, holidays, classes, role }) {
 function ClassRow({ item, role, onChange }) {
   const [error, setError] = useState("");
   const otherPerson = role === "teacher" ? item.student_name : item.teacher_name;
+  const isScheduled = item.status === "scheduled";
+  const isCancelled = item.status === "cancelled";
+  const isOver = new Date(item.end_at) < new Date();
+  const badge = CLASS_BADGES[item.status]; // undefined for a normal class
 
   async function handleRemoveSchedule() {
     if (!window.confirm(`Remove all ${item.series_size} classes of this schedule with ${item.student_name}?`)) return;
@@ -543,7 +557,14 @@ function ClassRow({ item, role, onChange }) {
       </div>
       <div className="tn-row-main">
         <div className="tn-row-title">
-          {item.subject} · {prettyDate(item.local_date)}, {item.local_start} - {item.local_end}
+          <span style={{ textDecoration: isCancelled || item.status === "declined" ? "line-through" : "none" }}>
+            {item.subject} · {prettyDate(item.local_date)}, {item.local_start} - {item.local_end}
+          </span>{" "}
+          {badge && (
+            <span className={"tn-badge " + badge.className} style={SENTENCE}>
+              {badge.text}
+            </span>
+          )}
         </div>
         <div className="tn-row-sub">
           {role === "teacher" ? "With " : "Teacher: "}
@@ -551,83 +572,43 @@ function ClassRow({ item, role, onChange }) {
           {role === "parent" && ` · Child: ${item.student_name}`}
           {` · Class ${item.class_number} of ${item.series_size}`}
           {item.note && ` · ${item.note}`}
+          {item.reschedule_count > 0 && " · Moved to a new time"}
         </div>
+        {isCancelled && (
+          <div className="tn-row-sub">
+            Cancelled by the {item.cancelled_by}
+            {item.late_cancel && " (late)"}: {item.cancel_reason}
+          </div>
+        )}
         {error && <div className="tn-alert is-error" style={{ marginTop: 6 }}>{error}</div>}
       </div>
       <div className="tn-row-end" style={{ display: "flex", gap: 12, alignItems: "center" }}>
-        <Link className="tn-link" to={"/classes/" + item.id}>
-          Open class
-        </Link>
-        <a className="tn-link" href={calendarService.googleCalendarLink(item, otherPerson)} target="_blank" rel="noreferrer">
-          Add to Google Calendar
-        </a>
+        {isScheduled && (
+          <Link className="tn-link" to={"/classes/" + item.id}>
+            Open class
+          </Link>
+        )}
+        {isScheduled && !isOver && role !== "parent" && (
+          <Link className="tn-link" to={"/classes/" + item.id + "/change"}>
+            Cancel or reschedule
+          </Link>
+        )}
+        {isScheduled && !isOver && (
+          <a className="tn-link" href={calendarService.googleCalendarLink(item, otherPerson)} target="_blank" rel="noreferrer">
+            Add to Google Calendar
+          </a>
+        )}
         {role !== "teacher" && (
           <Link className="tn-link" to={"/teachers/" + item.teacher_id}>
             Teacher profile
           </Link>
         )}
-        {role === "teacher" && (
+        {role === "teacher" && isScheduled && !isOver && item.class_number === 1 && (
           <button type="button" className="tn-link" style={{ color: "var(--tn-bad)" }} onClick={handleRemoveSchedule}>
             Remove schedule
           </button>
         )}
       </div>
     </div>
-  );
-}
-
-// ----- Student: teachers I have had classes with, and my rating of each (F10) -----
-
-function MyTeachers() {
-  const [teachers, setTeachers] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    reviewService
-      .getMyTeachers()
-      .then(setTeachers)
-      .catch((err) => setError(err.message));
-  }, []);
-
-  return (
-    <Panel title="Rate your teachers" subtitle="After your first class with a teacher, you can give them 1 to 5 stars">
-      {error && <div className="tn-alert is-error">{error}</div>}
-      {teachers === null ? (
-        !error && <p className="tn-row-sub">Loading...</p>
-      ) : teachers.length === 0 ? (
-        <EmptyState icon="star" title="No teachers to rate yet" text="Teachers appear here after your first class with them." />
-      ) : (
-        <div className="tn-list">
-          {teachers.map((teacher) => (
-            <div key={teacher.teacher_id} className="tn-row">
-              <div className="tn-row-main">
-                <div className="tn-row-title">{teacher.teacher_name}</div>
-                <div className="tn-row-sub">
-                  {teacher.subjects.join(", ")} · {teacher.classes_taken} class{teacher.classes_taken === 1 ? "" : "es"} so far ·{" "}
-                  {teacher.average_rating === null ? "no ratings yet" : `${teacher.average_rating} average from ${teacher.review_count}`}
-                </div>
-              </div>
-              <div className="tn-row-end" style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                {teacher.my_review ? (
-                  <>
-                    <span className="tn-row-sub" style={{ marginTop: 0 }}>
-                      You gave
-                    </span>
-                    <StarRating value={teacher.my_review.rating} />
-                  </>
-                ) : (
-                  <span className="tn-badge is-pending" style={{ textTransform: "none" }}>
-                    Not rated
-                  </span>
-                )}
-                <Link to={"/teachers/" + teacher.teacher_id} className="tn-button is-ghost">
-                  {teacher.my_review ? "View" : "Rate"}
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </Panel>
   );
 }

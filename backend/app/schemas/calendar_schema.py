@@ -20,6 +20,34 @@ class ScheduleRequest(BaseModel):
     note: Optional[str] = Field(default=None, max_length=300)
 
 
+class AnswerScheduleRequest(BaseModel):
+    """The student accepts or declines a new schedule."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    accept: bool
+    reason: Optional[str] = Field(default=None, max_length=300)   # for "decline", the teacher sees it
+
+
+class ScheduleRequestItem(BaseModel):
+    """A schedule the student has not accepted."""
+
+    series_id: str
+    teacher_id: str
+    teacher_name: str
+    student_name: str
+    subject: str
+    note: Optional[str] = None
+    status: Literal["pending", "declined"]
+    decline_reason: Optional[str] = None
+    class_count: int
+    weekday: str
+    first_date: date
+    local_start: str
+    local_end: str
+    starts_soon: bool                                          # cancelling after accepting would be "late"
+
+
 class PlannedClass(BaseModel):
     """One week of a planned schedule, before it is saved."""
 
@@ -55,6 +83,17 @@ class HolidayListResponse(BaseModel):
     holidays: List[HolidayItem]
 
 
+class RescheduleRequestInfo(BaseModel):
+    """A waiting request to move a class to a new time (F16)."""
+
+    requested_by: Literal["teacher", "student"]
+    reason: str
+    holiday_name: Optional[str] = None                         # the new day is a public holiday
+    local_date: date
+    local_start: str
+    local_end: str
+
+
 class ClassSessionResponse(BaseModel):
     id: str
     series_id: str
@@ -72,7 +111,13 @@ class ClassSessionResponse(BaseModel):
     duration_minutes: int
     class_number: int
     series_size: int
-    status: str
+    status: str                                                # pending, scheduled, declined or cancelled
+    decline_reason: Optional[str] = None
+    cancelled_by: Optional[str] = None                         # F16: "teacher" or "student"
+    cancel_reason: Optional[str] = None
+    late_cancel: bool = False
+    reschedule_count: int = 0
+    reschedule_request: Optional[RescheduleRequestInfo] = None
 
 
 class CreateScheduleResponse(BaseModel):
@@ -91,4 +136,4 @@ class CalendarResponse(BaseModel):
     classes: List[ClassSessionResponse]
     holidays: List[HolidayItem]
     holiday_country: str
-    holiday_source: str
+    holiday_source: str

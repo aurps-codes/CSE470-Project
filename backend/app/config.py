@@ -52,3 +52,21 @@ CLASS_JOIN_EARLY_MINUTES = 10    # room and check-in open this long before a cla
 CLASS_JOIN_LATE_MINUTES = 15     # room stays open this long after a class
 CHECKOUT_EARLY_MINUTES = 10      # check-out opens this long before the end
 CHECKOUT_LATE_HOURS = 2          # and closes this long after it
+
+# Reviews (F10): when the automatic check flags a review for the admin
+REVIEWS_PER_DAY_LIMIT = 3        # this many reviews for one teacher within 24 hours looks unusual
+NEW_ACCOUNT_DAYS = 3             # a student account younger than this is "very new"
+FEW_STUDENTS = 3                 # below this the student is warned that the teacher may guess who wrote it
+MAX_OPEN_REPORTS = 10            # one user cannot report everything
+LOW_AVERAGE = 3.0                # admin page (F14): a teacher below this average needs attention
+
+# Scheduling (F18): one teacher cannot fill a student's page with unanswered requests
+MAX_WAITING_SCHEDULES = 3
+
+# Cancellation and notice rules (F16)
+CANCEL_NOTICE_HOURS = int(os.getenv("CANCEL_NOTICE_HOURS", "24"))   # later than this = late cancellation
+MAX_RESCHEDULES = 2              # how often one class can be moved
+MAX_RESCHEDULE_DAYS = 60         # the new time can be at most this many days ahead
+RELIABILITY_DAYS = 90            # only the last 90 days count, so a bad score can recover
+LATE_CANCEL_PENALTY = 10         # points lost for a late cancellation
+NO_SHOW_PENALTY = 15             # points lost for not coming at all without cancelling
