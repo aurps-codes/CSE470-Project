@@ -1,11 +1,9 @@
 .env
-node_modules/
-__pycache__/
-dist/
-.vscode/
-backend/uploads/
 .env.local
-mydb.gz
-tutornest.archive
+node_modules/
+dist/
+__pycache__/
 venv/
 .venv/
+.vscode/
+backend/uploads/
