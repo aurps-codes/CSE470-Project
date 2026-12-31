@@ -43,8 +43,36 @@ DEFAULT_FAQS = [
     ),
     FAQ(
         "How do I find a tutor or a student?",
-        "Open 'Find tutors' (students) or 'Find students' (teachers) to browse all posts. "
-        "Your dashboard also shows the best matching posts for you.",
+        "Open 'Find tutors' (students) or 'Find students' (teachers) to browse all posts. You can filter "
+        "them by subject and by fee or budget. Your dashboard also shows the best matching posts for you.",
+    ),
+    FAQ(
+        "How do I apply to an offer or accept a request?",
+        "Students press 'Apply' on a teacher's offer and the teacher accepts or declines it. Teachers press "
+        "'Accept' or 'Decline' on a student's request. To accept, a teacher needs a verified subject that "
+        "matches. A matched post leaves the public list; both people find it, with each other's email, on the "
+        "'Matched tuitions' page.",
+    ),
+    FAQ(
+        "How are classes scheduled?",
+        "The teacher opens 'Schedule', enters the student's email and picks a verified subject, date, time "
+        "and number of weeks. Clashing times are refused. Students see the classes under 'My classes' and "
+        "can add them to Google Calendar.",
+    ),
+    FAQ(
+        "How do I join a video class?",
+        "Open 'Attendance' and press 'Join class'. The room opens 10 minutes before the class and stays open "
+        "for 15 minutes after it. Screen sharing and chat are in the toolbar of the call.",
+    ),
+    FAQ(
+        "How does attendance work?",
+        "The teacher and the student each check in and check out for a class. The class is marked completed "
+        "when both have done both. Check-in opens 10 minutes before the class.",
+    ),
+    FAQ(
+        "How do I rate a teacher?",
+        "After your first class with a teacher, open their profile by clicking their name on an offer, then "
+        "give 1 to 5 stars and write a review.",
     ),
     FAQ(
         "How does homework work?",
@@ -55,7 +83,8 @@ DEFAULT_FAQS = [
     FAQ(
         "How can a parent follow their child's progress?",
         "The student adds the parent's email on the student dashboard (the parent must have a parent account). "
-        "The parent can then see the child's requests and homework on their own dashboard.",
+        "The parent can then see the child's requests and homework, and opens 'Progress reports' for a report "
+        "twice a month that can be downloaded as a PDF or emailed.",
     ),
     FAQ(
         "How do payments work?",
@@ -90,6 +119,19 @@ def find_all():
 
 
 OUTDATED_ANSWERS = {
+    "How do I apply to an offer or accept a request?": (
+        "Students press 'Apply' on a teacher's offer and the teacher accepts or declines it. Teachers press "
+        "'Accept' or 'Decline' on a student's request. To accept, a teacher needs a verified subject that "
+        "matches. After a match, both people see each other's email."
+    ),
+    "How do I find a tutor or a student?": (
+        "Open 'Find tutors' (students) or 'Find students' (teachers) to browse all posts. "
+        "Your dashboard also shows the best matching posts for you."
+    ),
+    "How can a parent follow their child's progress?": (
+        "The student adds the parent's email on the student dashboard (the parent must have a parent account). "
+        "The parent can then see the child's requests and homework on their own dashboard."
+    ),
     "How can I contact support?": (
         "Support tickets are planned and not available yet. For now, please contact the TutorNest admin."
     ),

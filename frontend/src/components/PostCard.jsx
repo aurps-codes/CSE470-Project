@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { styles } from "../styles/theme";
+import MatchActions from "./MatchActions";
 
 function formatDate(isoText, timeZone) {
   return new Date(isoText).toLocaleDateString("en-GB", {
@@ -12,7 +13,8 @@ function formatDate(isoText, timeZone) {
 
 // Shows one post. A student's post is a "request", a teacher's post is an "offer".
 // onDelete is optional: pass it only when the logged-in user owns the post.
-export default function PostCard({ post, onDelete }) {
+// onChange receives the post after an apply / accept / decline (F6).
+export default function PostCard({ post, onDelete, onChange }) {
   const isOffer = post.post_type === "teacher";
 
   return (
@@ -60,6 +62,8 @@ export default function PostCard({ post, onDelete }) {
       </div>
 
       {post.description && <p style={styles.postDescription}>{post.description}</p>}
+
+      <MatchActions post={post} onChange={onChange} />
 
       <div style={styles.postFooter}>
         <span>

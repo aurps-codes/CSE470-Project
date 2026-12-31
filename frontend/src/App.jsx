@@ -9,6 +9,7 @@ import VerifyCoursePage from "./pages/VerifyCoursePage";
 import AdminCourseVerificationPage from "./pages/AdminCourseVerificationPage";
 import CreatePostPage from "./pages/CreatePostPage";
 import MyPostsPage from "./pages/MyPostsPage";
+import MatchedPage from "./pages/MatchedPage";
 import PostsPage from "./pages/PostsPage";
 import HomeworkPage from "./pages/HomeworkPage";
 import CalendarPage from "./pages/CalendarPage";
@@ -17,6 +18,7 @@ import SupportPage from "./pages/SupportPage";
 import TicketDetailPage from "./pages/TicketDetailPage";
 import AdminSupportPage from "./pages/AdminSupportPage";
 import ReferralPage from "./pages/ReferralPage";
+import ReportPage from "./pages/ReportPage";
 import AttendancePage from "./pages/AttendancePage";
 import VideoRoomPage from "./pages/VideoRoomPage";
 import ChatWidget from "./components/ChatWidget";
@@ -79,6 +81,14 @@ export default function App() {
             }
           />
           <Route
+            path="/matched"
+            element={
+              <ProtectedRoute role={["student", "teacher"]}>
+                <MatchedPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/homework"
             element={
               <ProtectedRoute role={["student", "teacher", "parent"]}>
@@ -115,6 +125,14 @@ export default function App() {
             element={
               <ProtectedRoute role={["student", "teacher"]}>
                 <ReferralPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute role="parent">
+                <ReportPage />
               </ProtectedRoute>
             }
           />

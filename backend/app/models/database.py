@@ -26,6 +26,8 @@ referrals_collection = db["referrals"]
 discount_credits_collection = db["discount_credits"]
 
 
+reports_collection = db["reports"]                    # F17: a child's half-month progress report
+
 # Asir, sprint 2
 class_rooms_collection = db["class_rooms"]      # F9: the video room of a class
 attendance_collection = db["attendance"]       # F20: check-in / check-out of a class
@@ -107,6 +109,11 @@ def create_indexes():
     support_tickets_collection.create_index([("user_id", ASCENDING), ("updated_at", -1)])
     support_tickets_collection.create_index([("status", ASCENDING), ("updated_at", -1)])
     support_tickets_collection.create_index("seen_by_admin")
+
+    # Progress reports (F17): one per student per half-month
+    reports_collection.create_index(
+        [("student_id", ASCENDING), ("period_start", ASCENDING)], unique=True
+    )
 
     # Referrals (F15): one code per user, one referrer per new user
     users_collection.create_index(

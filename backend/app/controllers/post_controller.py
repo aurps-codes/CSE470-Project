@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from app.exceptions import AppError
 from app.models import post as post_model
+from app.models import user as user_model
 from app.models.post import Post
 from app.schemas.post_schema import CLASS_LEVELS, DAYS, TIME_SLOTS
 
@@ -23,6 +24,41 @@ def _find_verified_subject(teacher, subject):
         if verified.lower() == subject.lower():
             return verified
     return None
+
+
+def _to_view(post, viewer):
+    """The post as this viewer may see it, with their own matching details (F6)."""
+    data = Post.to_public(post)
+    student_id = post.get("matched_student_id")
+    teacher_id = post.get("matched_teacher_id")
+
+    if viewer["_id"] in post.get("rejected_ids", []):
+        data["my_status"] = "rejected"
+    elif viewer["_id"] in (student_id, teacher_id):
+        data["my_status"] = data["status"]
+        other = user_model.find_by_id(teacher_id if viewer["_id"] == student_id else student_id)
+        if other is not None:
+            data["matched_name"] = other["full_name"]
+            if data["status"] == "accepted":
+                data["matched_email"] = other["email"]   # needed to schedule classes (F18)
+    return data
+
+
+def _check_can_accept(teacher, subject):
+    """A teacher may accept only with a verified account (R4) and a matching verified subject."""
+    verified = teacher.get("verified_subjects", [])
+    if not verified:
+        raise AppError(
+            "You cannot accept this request because your account is not verified. "
+            "Please get a course verified first.",
+            403,
+        )
+    if _find_verified_subject(teacher, subject) is None:
+        raise AppError(
+            f'You cannot accept this request. Its subject is "{subject}", '
+            f"but your verified subjects are: {', '.join(verified)}.",
+            403,
+        )
 
 
 def get_options():
@@ -94,18 +130,76 @@ def create_post(data, user):
     return Post.to_public(post_model.find_by_id(str(post_id)))
 
 
-def list_posts(post_type, skip, limit):
-    posts = post_model.find_all(post_type, skip, limit)
-    return [Post.to_public(post) for post in posts]
+def list_posts(user, post_type, skip, limit, subject, min_amount, max_amount, involved):
+    if min_amount is not None and max_amount is not None and min_amount > max_amount:
+        raise AppError("The minimum amount cannot be more than the maximum amount.", 400)
+
+    subject = " ".join(subject.split()) if subject else None
+    posts = post_model.find_all(
+        post_type, skip, limit, subject, min_amount, max_amount,
+        involved_id=user["_id"] if involved else None,
+    )
+    return [_to_view(post, user) for post in posts]
 
 
 def list_my_posts(user):
     posts = post_model.find_by_author(user["_id"])
-    return [Post.to_public(post) for post in posts]
+    return [_to_view(post, user) for post in posts]
 
 
-def get_post(post_id):
-    return Post.to_public(_get_post_or_404(post_id))
+def list_matched_posts(user):
+    return [_to_view(post, user) for post in post_model.find_matched(user["_id"])]
+
+
+def get_post(post_id, user):
+    return _to_view(_get_post_or_404(post_id), user)
+
+
+# ----- Matching (F6) -----
+
+def apply_to_offer(post_id, student):
+    post = _get_post_or_404(post_id)
+    if post["post_type"] != "teacher":
+        raise AppError("You can only apply to a teacher's offer.", 400)
+    if student["_id"] in post.get("rejected_ids", []):
+        raise AppError("The teacher has already declined your request for this offer.", 409)
+    if not post_model.apply_to_offer(post, student["_id"]):
+        raise AppError("This offer is no longer open.", 409)
+    return get_post(post_id, student)
+
+
+def accept_post(post_id, teacher):
+    post = _get_post_or_404(post_id)
+
+    if post["post_type"] == "teacher":
+        # A student applied to this teacher's own offer
+        if post["author_id"] != teacher["_id"]:
+            raise AppError("You can only answer applications to your own offers.", 403)
+        _check_can_accept(teacher, post["subject"])
+        changed = post_model.accept_application(post["_id"], post.get("matched_student_id"))
+    else:
+        # A student's request
+        _check_can_accept(teacher, post["subject"])
+        changed = post_model.accept_request(post, teacher["_id"])
+
+    if not changed:
+        raise AppError("There is nothing to accept: this post has already been answered or taken.", 409)
+    return get_post(post_id, teacher)
+
+
+def decline_post(post_id, teacher):
+    post = _get_post_or_404(post_id)
+
+    if post["post_type"] == "teacher":
+        if post["author_id"] != teacher["_id"]:
+            raise AppError("You can only answer applications to your own offers.", 403)
+        changed = post_model.decline_application(post["_id"], post.get("matched_student_id"))
+    else:
+        changed = post_model.decline_request(post["_id"], teacher["_id"])
+
+    if not changed:
+        raise AppError("There is nothing to decline: this post has already been answered or taken.", 409)
+    return get_post(post_id, teacher)
 
 
 def delete_post(post_id, user):

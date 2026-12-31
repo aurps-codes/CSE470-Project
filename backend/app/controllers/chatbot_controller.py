@@ -28,8 +28,16 @@ WEBSITE_GUIDE = (
     "by opening a support ticket; the admin replies there and marks it open, in progress or resolved. "
     "Students and teachers have a referral code on the 'Refer & earn' page; when a friend signs up with it "
     "and makes a first payment, both get a discount credit for future payments. "
-    "Planned but not available yet: free trial classes, video classes, payments, scheduling, "
-    "reviews and progress reports."
+    "Posts can be filtered by subject and by fee or budget. A student applies to a teacher's offer and the "
+    "teacher accepts or declines; a verified teacher can accept a student's request for a verified subject. "
+    "Matched posts leave the public list and appear only on the 'Matched tuitions' page of the two people. "
+    "Teachers schedule weekly classes on the 'Schedule' page; students and parents see them in the calendar. "
+    "Classes are held in a video room with screen sharing and chat, and teacher and student check in and out "
+    "on the 'Attendance' page. Students rate a teacher from the teacher's profile after their first class. "
+    "Parents read, download and email their child's twice-a-month reports on the 'Progress reports' page. "
+    "The reports of this and last half-month show the latest data when the page is opened. "
+    "Planned but not available yet: free trial classes, payments, teacher earnings, cancelling a single "
+    "class and class reminders."
 )
 
 
