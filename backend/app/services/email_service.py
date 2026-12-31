@@ -40,11 +40,28 @@ def send_support_update_email(to_email, full_name, ticket_subject, status_label,
     _send(message)
 
 
+def send_progress_report_email(to_email, subject, body, pdf_bytes, pdf_name):
+    """Progress report (F17). Returns "sent", "failed" or "not_configured"."""
+    if config.SMTP_USER == "" or config.SMTP_PASSWORD == "":
+        print(f"[DEV] Progress report for {to_email}: {subject}\n{body}")
+        return "not_configured"
+
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = config.SMTP_USER
+    message["To"] = to_email
+    message.set_content(body)
+    message.add_attachment(pdf_bytes, maintype="application", subtype="pdf", filename=pdf_name)
+    return "sent" if _send(message) else "failed"
+
+
 def _send(message):
     try:
-        with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT) as server:
+        with smtplib.SMTP_SSL(config.SMTP_HOST, config.SMTP_PORT, timeout=30) as server:
             server.login(config.SMTP_USER, config.SMTP_PASSWORD)
             server.send_message(message)
+        return True
     except Exception as error:
         # This runs in the background, so the user can't see this error
         print("Could not send email:", error)
+        return False

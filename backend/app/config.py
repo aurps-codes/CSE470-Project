@@ -46,6 +46,11 @@ HOLIDAY_COUNTRY = os.getenv("HOLIDAY_COUNTRY", "BD")   # ISO country code
 HOLIDAY_CACHE_DAYS = 7               # ask NagerAPI again after this many days
 NAGER_TIMEOUT_SECONDS = 10
 
+# Parent progress reports (F17). Sent automatically after the 15th and the last day of each
+# month, while the backend is running. Set REPORT_AUTO_ENABLED=false to turn that off.
+REPORT_AUTO_ENABLED = os.getenv("REPORT_AUTO_ENABLED", "true").lower() == "true"
+REPORT_CHECK_MINUTES = 60
+
 # Video rooms (R9) and attendance (R20)
 JITSI_DOMAIN = os.getenv("JITSI_DOMAIN", "meet.jit.si")   # server that hosts the video calls
 CLASS_JOIN_EARLY_MINUTES = 10    # room and check-in open this long before a class

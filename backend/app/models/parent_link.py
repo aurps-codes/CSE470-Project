@@ -35,6 +35,11 @@ def insert_link(link):
     return True
 
 
+def find_all():
+    # Used by the automatic progress reports (F17)
+    return list(parent_links_collection.find().sort("created_at", 1))
+
+
 def find_by_parent(parent_id):
     cursor = parent_links_collection.find({"parent_id": parent_id})
     return list(cursor.sort("created_at", 1))

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import PageLayout from "../components/PageLayout";
 import PostCard from "../components/PostCard";
+import PostTabs from "../components/PostTabs";
 import * as postService from "../services/postService";
 import { styles } from "../styles/theme";
 
@@ -30,6 +31,10 @@ export default function MyPostsPage() {
     }
   }
 
+  function handleChange(changed) {
+    setPosts((current) => current.map((item) => (item.id === changed.id ? changed : item)));
+  }
+
   return (
     <PageLayout>
       <p style={styles.mutedText}>
@@ -37,6 +42,8 @@ export default function MyPostsPage() {
           &larr; Back to dashboard
         </Link>
       </p>
+
+      <PostTabs />
 
       <div style={styles.panel}>
         <div style={styles.requestTop}>
@@ -54,7 +61,9 @@ export default function MyPostsPage() {
         )}
 
         {posts !== null &&
-          posts.map((post) => <PostCard key={post.id} post={post} onDelete={handleDelete} />)}
+          posts.map((post) => (
+            <PostCard key={post.id} post={post} onDelete={handleDelete} onChange={handleChange} />
+          ))}
       </div>
     </PageLayout>
   );

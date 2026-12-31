@@ -74,7 +74,8 @@ def find_posts_by_ids(post_ids):
 def find_candidates(post_type, subject_keys, exclude_author_id, limit):
     # Newest posts of one type for some subjects (all subjects when the list is empty),
     # leaving out the user's own posts. The service scores and sorts them afterwards.
-    query = {"post_type": post_type, "author_id": {"$ne": exclude_author_id}}
+    query = {"post_type": post_type, "author_id": {"$ne": exclude_author_id},
+             "status": {"$ne": "accepted"}}   # taken posts are not recommended (F6)
     if subject_keys:
         query["subject_key"] = {"$in": subject_keys}
     cursor = posts_collection.find(query).sort([("created_at", -1), ("_id", -1)])
@@ -89,6 +90,7 @@ def count_posts_for_subjects(post_type, subject_keys, exclude_author_id):
             "post_type": post_type,
             "subject_key": {"$in": subject_keys},
             "author_id": {"$ne": exclude_author_id},
+            "status": {"$ne": "accepted"},
         }
     )
 

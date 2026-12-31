@@ -1,8 +1,12 @@
+import asyncio
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import config
+from app.controllers import report_controller
 from app.exceptions import AppError
 from app.models.database import create_indexes
 from app.models.faq import seed_default_faqs
@@ -17,6 +21,7 @@ from app.routes import (
     post_routes,
     review_routes,
     referral_routes,
+    report_routes,
     room_routes,
     support_routes,
 )
@@ -24,7 +29,17 @@ from app.routes import (
 create_indexes()
 seed_default_faqs()
 
-app = FastAPI(title="TutorNest API")
+
+@asynccontextmanager
+async def lifespan(app):
+    # Background job for the automatic progress reports (F17)
+    task = asyncio.create_task(report_controller.run_auto_reports()) if config.REPORT_AUTO_ENABLED else None
+    yield
+    if task is not None:
+        task.cancel()
+
+
+app = FastAPI(title="TutorNest API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -70,3 +85,6 @@ app.include_router(referral_routes.router)
 # video rooms (R9 / F9) and attendance check-in/out (R20 / F20) - Asir, sprint 2
 app.include_router(room_routes.router)
 app.include_router(attendance_routes.router)
+
+# parent progress reports - R17 / F17
+app.include_router(report_routes.router)

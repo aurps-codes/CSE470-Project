@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 
 from bson import ObjectId
@@ -46,6 +47,11 @@ class Post:
         self.description = description
         self.qualification = qualification          # teacher posts only
         self.experience_years = experience_years    # teacher posts only
+        # Matching (F6): open -> pending (a student applied to an offer) -> accepted
+        self.status = "open"
+        self.matched_student_id = None              # set while pending or accepted
+        self.matched_teacher_id = None
+        self.rejected_ids = []                      # users who were declined, or teachers who declined
         self.created_at = datetime.now(timezone.utc)
 
     def to_document(self):
@@ -67,6 +73,10 @@ class Post:
             "description": self.description,
             "qualification": self.qualification,
             "experience_years": self.experience_years,
+            "status": self.status,
+            "matched_student_id": self.matched_student_id,
+            "matched_teacher_id": self.matched_teacher_id,
+            "rejected_ids": self.rejected_ids,
             "created_at": self.created_at,
         }
 
@@ -91,6 +101,7 @@ class Post:
             "description": document["description"],
             "qualification": document["qualification"],
             "experience_years": document["experience_years"],
+            "status": document.get("status", "open"),   # posts saved before matching existed are open
             "created_at": document["created_at"],
         }
 
@@ -110,13 +121,42 @@ def find_by_id(post_id):
     return posts_collection.find_one({"_id": object_id})
 
 
-def find_all(post_type, skip, limit):
-    # post_type None means "all posts"
-    query = {}
+# None also matches posts saved before the "status" field existed
+OPEN = {"$in": ["open", None]}
+
+
+def find_all(post_type, skip, limit, subject=None, min_amount=None, max_amount=None, involved_id=None):
+    # The public list. Matched (accepted) posts are never in it; see find_matched.
+    # post_type None means both types. The other filters are used only when given.
+    query = {"status": {"$ne": "accepted"}}
     if post_type is not None:
         query["post_type"] = post_type
+    if subject:
+        # "math" also finds "Higher Math". re.escape treats the text as plain text, not as a pattern.
+        query["subject_key"] = {"$regex": re.escape(subject.lower())}
+    amount = {}
+    if min_amount is not None:
+        amount["$gte"] = min_amount
+    if max_amount is not None:
+        amount["$lte"] = max_amount
+    if amount:
+        query["honorarium"] = amount   # the teacher's fee or the student's budget
+    if involved_id is not None:
+        query["$or"] = [
+            {"matched_student_id": involved_id},
+            {"matched_teacher_id": involved_id},
+            {"rejected_ids": involved_id},
+        ]
     cursor = posts_collection.find(query).sort([("created_at", -1), ("_id", -1)])   # newest first
     return list(cursor.skip(skip).limit(limit))
+
+
+def find_matched(user_id):
+    # Accepted posts where this user is the matched student or the matched teacher
+    cursor = posts_collection.find(
+        {"status": "accepted", "$or": [{"matched_student_id": user_id}, {"matched_teacher_id": user_id}]}
+    )
+    return list(cursor.sort([("created_at", -1), ("_id", -1)]))
 
 
 def find_by_author(author_id):
@@ -146,3 +186,52 @@ def find_recent_for_subjects(post_type, subject_keys, exclude_author_id, limit):
 def delete_by_id(post_id):
     result = posts_collection.delete_one({"_id": post_id})
     return result.deleted_count == 1
+
+
+# ----- Matching (F6) -----
+# Each update repeats the expected state in its filter, so two people clicking at the
+# same moment cannot both succeed. They return True when the post was changed.
+
+def apply_to_offer(post, student_id):
+    result = posts_collection.update_one(
+        {"_id": post["_id"], "status": OPEN, "rejected_ids": {"$ne": student_id}},
+        {"$set": {"status": "pending", "matched_student_id": student_id,
+                  "matched_teacher_id": post["author_id"]}},
+    )
+    return result.modified_count == 1
+
+
+def accept_application(post_id, student_id):
+    result = posts_collection.update_one(
+        {"_id": post_id, "status": "pending", "matched_student_id": student_id},
+        {"$set": {"status": "accepted"}},
+    )
+    return result.modified_count == 1
+
+
+def decline_application(post_id, student_id):
+    # The offer becomes open again for other students
+    result = posts_collection.update_one(
+        {"_id": post_id, "status": "pending", "matched_student_id": student_id},
+        {"$set": {"status": "open", "matched_student_id": None, "matched_teacher_id": None},
+         "$addToSet": {"rejected_ids": student_id}},
+    )
+    return result.modified_count == 1
+
+
+def accept_request(post, teacher_id):
+    result = posts_collection.update_one(
+        {"_id": post["_id"], "status": OPEN, "rejected_ids": {"$ne": teacher_id}},
+        {"$set": {"status": "accepted", "matched_student_id": post["author_id"],
+                  "matched_teacher_id": teacher_id}},
+    )
+    return result.modified_count == 1
+
+
+def decline_request(post_id, teacher_id):
+    # Only hides it for this teacher: the request stays open for other teachers
+    result = posts_collection.update_one(
+        {"_id": post_id, "status": OPEN},
+        {"$addToSet": {"rejected_ids": teacher_id}},
+    )
+    return result.modified_count == 1

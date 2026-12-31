@@ -310,6 +310,22 @@ export const styles = {
   dangerButton: {
     background: "#dc2626",
   },
+
+  // ----- Filtering and matching (F6) -----
+  pageTab: { textAlign: "center", textDecoration: "none", color: colors.text, textTransform: "none" },
+  primarySmall: { background: colors.primary },
+  acceptButton: { background: "#16a34a" },
+  matchArea: { marginTop: "10px" },
+  matchRow: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px" },
+  matchText: { fontSize: "14px", fontWeight: "600" },
+  filterActions: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "12px",
+    marginBottom: "16px",
+  },
+  checkLabel: { display: "flex", alignItems: "center", gap: "6px", fontSize: "14px" },
   menuColumn: {
     display: "flex",
     flexDirection: "column",

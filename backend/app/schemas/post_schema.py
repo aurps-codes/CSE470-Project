@@ -63,6 +63,12 @@ class PostResponse(BaseModel):
     qualification: Optional[str] = None
     experience_years: Optional[int] = None
     created_at: datetime
+    status: str = "open"                                 # "open", "pending" or "accepted"
+
+    # Matching (F6): depends on who is asking. Filled only for the people concerned.
+    my_status: Optional[str] = None                      # "pending", "accepted" or "rejected"
+    matched_name: Optional[str] = None                   # the other person
+    matched_email: Optional[str] = None                  # only after the match is accepted
 
 
 class PostOptionsResponse(BaseModel):

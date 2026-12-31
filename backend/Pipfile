@@ -11,5 +11,6 @@ email-validator = "*"
 python-dotenv = "*"
 bcrypt = "*"
 python-multipart = "*"
+fpdf2 = "*"
 
 [dev-packages]

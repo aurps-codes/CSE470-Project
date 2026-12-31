@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import * as postService from "../services/postService";
 import { styles } from "../styles/theme";
@@ -11,44 +12,47 @@ const TABS = [
 ];
 
 // The list of latest posts with All / Student requests / Teacher offers tabs.
-// Used on the dashboard (small page size) and on the "All posts" page (with "Load more").
-export default function PostFeed({ pageSize, allowLoadMore = false }) {
+// Used on the "All posts" page (with "Load more"). filters come from that page (F6).
+export default function PostFeed({ pageSize, allowLoadMore = false, filters }) {
   const { user } = useAuth();
   const [postType, setPostType] = useState("");
   const [posts, setPosts] = useState([]);
   const [hasMore, setHasMore] = useState(false);
-  const [loadedType, setLoadedType] = useState(null); // which tab the shown posts belong to
+  const [loadedKey, setLoadedKey] = useState(null); // which tab and filters the shown posts belong to
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
+  const [matchedName, setMatchedName] = useState(""); // set right after this user accepts a post
 
-  // Load the first page again whenever the tab changes
+  const key = JSON.stringify([postType, filters]);
+
+  // Load the first page again whenever the tab or the filters change
   useEffect(() => {
     let ignore = false; // stops an old, slow answer from replacing a newer one
 
     postService
-      .getPosts(postType, 0, pageSize)
+      .getPosts(postType, 0, pageSize, filters)
       .then((data) => {
         if (ignore) return;
         setPosts(data);
         setHasMore(data.length === pageSize);
-        setLoadedType(postType);
+        setLoadedKey(key);
         setError("");
       })
       .catch((err) => {
         if (ignore) return;
         setError(err.message);
-        setLoadedType(postType);
+        setLoadedKey(key);
       });
 
     return () => {
       ignore = true;
     };
-  }, [postType, pageSize]);
+  }, [postType, pageSize, filters, key]);
 
   async function handleLoadMore() {
     setLoadingMore(true);
     try {
-      const data = await postService.getPosts(postType, posts.length, pageSize);
+      const data = await postService.getPosts(postType, posts.length, pageSize, filters);
       setPosts([...posts, ...data]);
       setHasMore(data.length === pageSize);
     } catch (err) {
@@ -70,7 +74,17 @@ export default function PostFeed({ pageSize, allowLoadMore = false }) {
     }
   }
 
-  const loading = loadedType !== postType;
+  function handleChange(changed) {
+    if (changed.status === "accepted") {
+      // Matched posts leave the public list at once
+      setMatchedName(changed.matched_name);
+      setPosts((current) => current.filter((item) => item.id !== changed.id));
+      return;
+    }
+    setPosts((current) => current.map((item) => (item.id === changed.id ? changed : item)));
+  }
+
+  const loading = loadedKey !== key;
 
   return (
     <div>
@@ -91,10 +105,18 @@ export default function PostFeed({ pageSize, allowLoadMore = false }) {
         ))}
       </div>
 
+      {matchedName && (
+        <div style={styles.successBox}>
+          Matched with {matchedName}.{" "}
+          <Link to="/matched" style={styles.link}>
+            See Matched Tuitions
+          </Link>
+        </div>
+      )}
       {error && <div style={styles.errorBox}>{error}</div>}
       {loading && !error && <p style={styles.mutedText}>Loading...</p>}
       {!loading && !error && posts.length === 0 && (
-        <p style={styles.mutedText}>No posts yet.</p>
+        <p style={styles.mutedText}>No posts found.</p>
       )}
 
       {!loading &&
@@ -102,6 +124,7 @@ export default function PostFeed({ pageSize, allowLoadMore = false }) {
           <PostCard
             key={post.id}
             post={post}
+            onChange={handleChange}
             onDelete={post.author_id === user.id ? handleDelete : undefined}
           />
         ))}
